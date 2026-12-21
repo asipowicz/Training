@@ -88,6 +88,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fold-body{padding:12px 16px 16px;font-size:14px;line-height:1.6}
 .fold-body p{margin:8px 0}
 .fold-body .history-item:first-child{border-top:0}
+.health-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.health-quick>div{background:var(--panel2);border-radius:10px;padding:10px 8px}.health-quick span{display:block;font-size:12px}.health-quick strong{display:block;font-size:18px;line-height:1.5;white-space:nowrap}.health-quick strong small{font-size:11px;font-weight:500}.health-more{margin-top:11px}.health-more summary{font-size:13px;color:var(--blue);cursor:pointer}.health-more p{margin:9px 0 0;font-size:13px;line-height:1.6}@media(max-width:360px){.health-quick{gap:5px}.health-quick strong{font-size:16px}}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div class="coach-heading"><h2>Coach</h2><p class="small">Your training at a glance.</p></div>
 <div class="grid" id="coachMetrics"></div>
 <div class="card coach-feature"><div class="coach-section-title"><h3>Recovery</h3><span class="pill">Apple Health</span></div><div id="healthSummary" class="small"></div></div>
-<details class="coach-fold"><summary><span>Weekly review</span><span class="fold-hint">Consistency & weight trends</span></summary><div class="fold-body" id="coachReview"></div></details>
+<details class="coach-fold"><summary><span>Weekly review</span><span class="fold-hint">Consistency & weight trends</span></summary><div class="fold-body"><div class="grid" id="coachExtraMetrics"></div><div id="coachReview"></div></div></details>
 <details class="coach-fold"><summary><span>Exercise progression</span><span class="fold-hint">What to aim for next</span></summary><div class="fold-body"><div class="field"><label for="coachDay">Workout</label><select id="coachDay" style="width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px"><option value="monday">Monday · Upper A</option><option value="wednesday">Wednesday · Lower A</option><option value="friday">Friday · Upper B</option><option value="sunday">Sunday · Upper C</option></select></div><div id="coachSuggestions"></div></div></details>
 <details class="coach-fold"><summary><span>Workout comparison</span><span class="fold-hint">Sets, reps & volume</span></summary><div class="fold-body" id="coachComparison"></div></details>
 <details class="coach-fold"><summary><span>Full coaching report</span><span class="fold-hint">Detailed training analysis</span></summary><div class="fold-body"><button class="primary" id="generateFreeReview">Generate report</button><p class="small" id="freeReviewStatus" role="status" aria-live="polite"></p><div id="freeReviewOutput" style="white-space:pre-wrap;line-height:1.65"></div></div></details>
@@ -298,7 +299,7 @@ function renderCoach(){
  const checkins=[...(data.checkins||[])].filter(c=>coachNum(c.weight)!==null).sort((a,b)=>new Date(a.date)-new Date(b.date));
  const first=checkins[0],last=checkins[checkins.length-1];
  const weightChange=checkins.length>=2?+(Number(last.weight)-Number(first.weight)).toFixed(1):null;
- metrics.innerHTML=coachMetric("This week",thisWeek.length+" / 4","Completed sessions")+coachMetric("Last week",previousWeek.length+" / 4","Completed sessions")+coachMetric("Last 28 days",recent.length,"Workouts")+coachMetric("28-day volume",Math.round(totalVolume).toLocaleString()+" lb","Approx. logged load × reps");
+ metrics.innerHTML=coachMetric("This week",thisWeek.length+" / 4","Workouts")+coachMetric("Last 28 days",recent.length,"Workouts");\n document.getElementById("coachExtraMetrics").innerHTML=coachMetric("Last week",previousWeek.length+" / 4","Workouts")+coachMetric("28-day volume",Math.round(totalVolume).toLocaleString()+" lb","Approx. load × reps");
  const reviews=[];
  if(!sessions.length)reviews.push("Log your first workout to start tracking training progress.");
  else{
@@ -477,8 +478,7 @@ function renderHealthSummary(){
  const bh=baseline("hrv"),br=baseline("restingHeartRate");
  let note="Use several weeks of trends alongside your actual workout performance; one day alone does not determine readiness.";
  if(bh&&br&&last.hrv<bh*.85&&last.restingHeartRate>br+5)note="HRV is below and resting HR is above your recent averages. Check sleep, stress and how you feel; consider avoiding extra volume today.";
- el.textContent="Latest: "+last.day+" · HRV "+last.hrv+" ms · Resting HR "+last.restingHeartRate+" bpm · Sleep "+Math.floor(last.sleepMinutes/60)+"h "+last.sleepMinutes%60+"m.\n"+recent.length+"-day imported average: HRV "+avg("hrv").toFixed(0)+" ms · Resting HR "+avg("restingHeartRate").toFixed(0)+" bpm · Sleep "+(avg("sleepMinutes")/60).toFixed(1)+"h.\n"+note;
- el.style.whiteSpace="pre-line";
+ el.innerHTML='<div class="health-quick"><div><span class="small">HRV</span><strong>'+last.hrv+' <small>ms</small></strong></div><div><span class="small">Resting HR</span><strong>'+last.restingHeartRate+' <small>bpm</small></strong></div><div><span class="small">Sleep</span><strong>'+Math.floor(last.sleepMinutes/60)+'h '+String(last.sleepMinutes%60).padStart(2,"0")+'m</strong></div></div><details class="health-more"><summary>Trends & guidance · '+last.day+'</summary><p>'+recent.length+'-day average: HRV '+avg("hrv").toFixed(0)+' ms · Resting HR '+avg("restingHeartRate").toFixed(0)+' bpm · Sleep '+(avg("sleepMinutes")/60).toFixed(1)+'h.</p><p>'+note+'</p></details>';\n el.style.whiteSpace="pre-line";
 }
 
 initCloud();
