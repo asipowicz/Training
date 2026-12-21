@@ -478,7 +478,8 @@ function renderHealthSummary(){
  const bh=baseline("hrv"),br=baseline("restingHeartRate");
  let note="Use several weeks of trends alongside your actual workout performance; one day alone does not determine readiness.";
  if(bh&&br&&last.hrv<bh*.85&&last.restingHeartRate>br+5)note="HRV is below and resting HR is above your recent averages. Check sleep, stress and how you feel; consider avoiding extra volume today.";
- el.innerHTML='<div class="health-quick"><div><span class="small">HRV</span><strong>'+last.hrv+' <small>ms</small></strong></div><div><span class="small">Resting HR</span><strong>'+last.restingHeartRate+' <small>bpm</small></strong></div><div><span class="small">Sleep</span><strong>'+Math.floor(last.sleepMinutes/60)+'h '+String(last.sleepMinutes%60).padStart(2,"0")+'m</strong></div></div><details class="health-more"><summary>Trends & guidance · '+last.day+'</summary><p>'+recent.length+'-day average: HRV '+avg("hrv").toFixed(0)+' ms · Resting HR '+avg("restingHeartRate").toFixed(0)+' bpm · Sleep '+(avg("sleepMinutes")/60).toFixed(1)+'h.</p><p>'+note+'</p></details>';\n el.style.whiteSpace="pre-line";
+ el.innerHTML='<div class="health-quick"><div><span class="small">HRV</span><strong>'+last.hrv+' <small>ms</small></strong></div><div><span class="small">Resting HR</span><strong>'+last.restingHeartRate+' <small>bpm</small></strong></div><div><span class="small">Sleep</span><strong>'+Math.floor(last.sleepMinutes/60)+'h '+String(last.sleepMinutes%60).padStart(2,"0")+'m</strong></div></div><details class="health-more"><summary>Trends & guidance · '+last.day+'</summary><p>'+recent.length+'-day average: HRV '+avg("hrv").toFixed(0)+' ms · Resting HR '+avg("restingHeartRate").toFixed(0)+' bpm · Sleep '+(avg("sleepMinutes")/60).toFixed(1)+'h.</p><p>'+note+'</p></details>';
+ el.style.whiteSpace="pre-line";
 }
 
 initCloud();
