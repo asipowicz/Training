@@ -143,7 +143,7 @@ let cloudClient=null,cloudTimer=null,cloudBusy=false,cloudLoaded=false;
 window.cloudUser=null;
 function cloudStatus(s){const el=document.getElementById("cloudStatus");if(el)el.textContent=s}
 function mergeRecords(a,b,k){const m=new Map();[...(b||[]),...(a||[])].forEach(x=>{if(x&&x[k]!=null)m.set(String(x[k]),x)});return [...m.values()].sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")))}
-function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date")}}
+function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date"),healthDays:mergeRecords(a.healthDays,b.healthDays,"day")}}
 async function pushCloud(){
  if(!cloudClient||!window.cloudUser||cloudBusy||!cloudLoaded)return;
  cloudBusy=true;cloudStatus("Syncing…");
