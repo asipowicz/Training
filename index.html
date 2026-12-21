@@ -207,7 +207,15 @@ let cloudClient=null,cloudTimer=null,cloudBusy=false,cloudLoaded=false;
 window.cloudUser=null;
 function cloudStatus(s){const el=document.getElementById("cloudStatus");if(el)el.textContent=s}
 function mergeRecords(a,b,k){const m=new Map();[...(b||[]),...(a||[])].forEach(x=>{if(x&&x[k]!=null)m.set(String(x[k]),x)});return [...m.values()].sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")))}
-function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date"),healthDays:mergeRecords(a.healthDays,b.healthDays,"day"),programOverrides:{...(b.programOverrides||{}),...(a.programOverrides||{})}}}
+function mergeProgramOverrides(local,remote){
+ const merged=JSON.parse(JSON.stringify(remote||{}));
+ for(const [block,days] of Object.entries(local||{})){
+  merged[block]??={};
+  for(const [day,changes] of Object.entries(days||{}))merged[block][day]={...(merged[block][day]||{}),...changes};
+ }
+ return merged;
+}
+function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date"),healthDays:mergeRecords(a.healthDays,b.healthDays,"day"),programOverrides:mergeProgramOverrides(a.programOverrides,b.programOverrides)}}
 async function pushCloud(){
  if(!cloudClient||!window.cloudUser||cloudBusy||!cloudLoaded)return;
  cloudBusy=true;cloudStatus("Syncing…");
@@ -340,13 +348,13 @@ function renderProgramReview(){
   persist();refreshProgram();delete draft[day];renderProgramReview();
   document.getElementById("programReviewStatus").textContent="Approved. Future "+PROGRAM[day].title+" workouts now use the new rep range. Any unsaved draft for this day was cleared.";
  });
- document.getElementById("programResetDay").disabled=!data.programOverrides?.[String(b?.blockIndex??0)]?.[day];
+ document.getElementById("programResetDay").disabled=!Object.keys(data.programOverrides?.[String(b?.blockIndex??0)]?.[day]||{}).length;
 }
 document.getElementById("programReviewDay").onchange=renderProgramReview;
 document.getElementById("programResetDay").onclick=()=>{
  const day=document.getElementById("programReviewDay").value,id=String(trainingBlock()?.blockIndex??0);
  if(!confirm("Restore original "+BASE_PROGRAM[day].title+" sets and rep targets for future workouts?"))return;
- if(data.programOverrides?.[id])delete data.programOverrides[id][day];
+ data.programOverrides??={};data.programOverrides[id]??={};data.programOverrides[id][day]={};
  persist();refreshProgram();delete draft[day];renderProgramReview();
  document.getElementById("programReviewStatus").textContent="Original workout restored. Any unsaved draft for this day was cleared.";
 };
