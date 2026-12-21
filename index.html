@@ -23,7 +23,7 @@ main{max-width:760px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:8
 .muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 button{font:inherit;cursor:pointer}.primary{background:var(--accent);color:#092014;border:0;border-radius:11px;padding:12px 15px;font-weight:750}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ghost{background:transparent;color:var(--blue);border:0;padding:8px 0}.danger{color:var(--danger)}
 .workout{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.day{background:var(--panel2);padding:9px;border-radius:10px;font-size:12px;font-weight:800;min-width:48px;text-align:center}.workout-info{flex:1}.workout-info b{display:block}.exercise{border-top:1px solid var(--line);padding:14px 0}.exercise:first-of-type{border-top:0}
-.sethead,.setrow{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 64px;gap:7px;align-items:center}.sethead{font-size:11px;color:var(--muted);padding:8px 0}.setrow{margin:6px 0}
+.sethead,.setrow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 96px;gap:7px;align-items:center}.sethead{font-size:11px;color:var(--muted);padding:8px 0}.setrow{margin:6px 0}
 input{min-width:0;width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}
 input[type=number]{text-align:center;padding:10px 4px}.remove{border:0;background:transparent;color:var(--danger);font-size:20px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
@@ -56,7 +56,7 @@ nav.bottom button{background:none;border:0;color:var(--muted);font-size:12px;pad
 <section id="logView" class="hidden">
 <div class="row" style="margin-bottom:12px"><div><h2 id="workoutTitle">Upper A</h2><div class="small" id="workoutSubtitle">Chest & Back</div></div><span class="pill" id="sessionStatus">Not started</span></div>
 <div class="card"><div class="row"><div><div class="small">Previous session</div><b id="previousSummary">No previous log yet</b></div><button class="secondary" id="copyPrevious">Use previous</button></div></div>
-<div class="card"><h3>Voice set entry</h3><p class="small">Tap a microphone beside a set, then say “135 pounds, 8 reps”. Review the values before applying. Requires microphone permission and browser speech recognition.</p><div id="voiceStatus" class="small" role="status" aria-live="polite">You can always type or use the iPhone keyboard microphone.</div><div id="voiceFallback" class="field hidden"><label>Speech not available? Dictate into this text field using your keyboard microphone</label><input id="voiceTranscript" placeholder="135 pounds 8 reps"><button class="secondary" id="voiceParseText" style="margin-top:8px">Review dictated set</button></div><div id="voiceReview" class="hidden"><p id="voiceHeard" class="small"></p><p id="voiceParsed"></p><div class="actions"><button class="primary" id="voiceApply">Apply to set</button><button class="secondary" id="voiceCancel">Cancel</button></div></div></div><div id="exerciseList" class="card"></div>
+<div class="card"><h3>Voice set entry</h3><p class="small">Tap a microphone beside a set, then say “135 pounds, 8 reps”. Review the values before applying. Requires microphone permission and browser speech recognition.</p><div id="voiceStatus" class="small" role="status" aria-live="polite">You can always type or use the iPhone keyboard microphone.</div><div id="voiceFallback" class="field hidden"><label>Speech not available? Dictate into this text field using your keyboard microphone</label><input id="voiceTranscript" placeholder="135 pounds 8 reps"><button class="secondary" id="voiceParseText" style="margin-top:8px">Review dictated set</button></div><div id="voiceReview" class="hidden"><p id="voiceHeard" class="small"></p><p id="voiceParsed"></p><div class="actions"><button class="primary" id="voiceApply">Apply to set</button><button class="secondary" id="voiceCancel">Cancel</button></div></div></div><div class="card"><div class="row"><h3>Rest timer</h3><strong id="restClock" role="timer">02:00</strong></div><p class="small">Tap ✓ after entering a set to start your rest timer.</p><div class="field"><label>Rest duration</label><select id="restDuration" style="width:100%;padding:10px;background:#0e1726;color:white"><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="240">4 minutes</option></select></div><div class="actions"><button class="secondary" id="restStart">Start / restart</button><button class="secondary" id="restStop">Stop</button></div><p class="small" id="restStatus" role="status">Timer ready. Keep the app open for the alert.</p></div><div id="exerciseList" class="card"></div>
 <div class="field"><label>Workout notes</label><input id="workoutNotes" placeholder="Energy, technique, anything to adjust…"></div>
 <div class="actions"><button class="secondary" id="saveDraft">Save draft</button><button class="primary" id="finishWorkout">Finish workout</button></div>
 </section>
@@ -116,8 +116,9 @@ document.getElementById("previousSummary").textContent=prev?fmtDate(prev.date)+"
 document.getElementById("sessionStatus").textContent=draft[selectedDay]?"Draft saved":"Ready";
 if(!draft[selectedDay])draft[selectedDay]=emptyDraft(selectedDay);
 let ex=draft[selectedDay];
-document.getElementById("exerciseList").innerHTML=ex.map((e,i)=>`<div class="exercise"><div class="row"><div><h3>${i+1}. ${e.name}</h3><span class="small">Target: ${p.exercises[i][2]}</span></div><button class="ghost" data-add="${i}">+ Set</button></div><div class="sethead"><span>SET</span><span>WEIGHT (LB)</span><span>REPS / SEC</span><span>EDIT</span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="small">${j+1}</span><input type="number" inputmode="decimal" step=".5" placeholder="lb" value="${s.weight}" data-ex="${i}" data-set="${j}" data-field="weight"><input type="number" inputmode="numeric" placeholder="reps" value="${s.reps}" data-ex="${i}" data-set="${j}" data-field="reps"><span style="display:flex;align-items:center;justify-content:space-around"><button class="ghost" data-voice="${i},${j}" aria-label="Speak set ${j+1} for ${e.name}" title="Speak weight and reps" style="padding:5px">🎙</button><button class="remove" data-remove="${i},${j}" aria-label="Remove set">×</button></span></div>`).join("")}</div>`).join("");
+document.getElementById("exerciseList").innerHTML=ex.map((e,i)=>`<div class="exercise"><div class="row"><div><h3>${i+1}. ${e.name}</h3><span class="small">Target: ${p.exercises[i][2]}</span><div class="small">${coachEsc(smartExerciseSummary(selectedDay,e.name))}</div></div><button class="ghost" data-add="${i}">+ Set</button></div><div class="sethead"><span>SET</span><span>WEIGHT (LB)</span><span>REPS / SEC</span><span>ACTIONS</span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="small">${j+1}</span><input type="number" inputmode="decimal" step=".5" placeholder="lb" value="${s.weight}" data-ex="${i}" data-set="${j}" data-field="weight"><input type="number" inputmode="numeric" placeholder="reps" value="${s.reps}" data-ex="${i}" data-set="${j}" data-field="reps"><span style="display:flex;align-items:center;justify-content:space-around"><button class="ghost" data-done="${i},${j}" aria-label="Complete set ${j+1} and start rest" title="Done" style="padding:3px;color:var(--accent)">✓</button><button class="ghost" data-voice="${i},${j}" aria-label="Speak set ${j+1} for ${e.name}" title="Speak weight and reps" style="padding:5px">🎙</button><button class="remove" data-remove="${i},${j}" aria-label="Remove set">×</button></span></div><div class="small">${coachEsc(smartSetHint(selectedDay,e.name,j))}</div>`).join("")}</div>`).join("");
 document.getElementById("exerciseList").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{let e=+inp.dataset.ex,s=+inp.dataset.set;ex[e].sets[s][inp.dataset.field]=inp.value});
+document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>completeSmartSet(...b.dataset.done.split(",").map(Number)));
 document.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>startVoiceSet(...b.dataset.voice.split(",").map(Number)));
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{let i=+b.dataset.add;ex[i].sets.push({weight:"",reps:""});renderWorkout()});
 document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{let [i,j]=b.dataset.remove.split(",").map(Number);if(ex[i].sets.length>1)ex[i].sets.splice(j,1);renderWorkout()});
@@ -345,6 +346,34 @@ document.getElementById("voiceApply").onclick=()=>{
  voiceStatus.textContent="Set updated and draft saved locally.";
  if(selectedDay===day)renderWorkout();
 };
+
+
+function smartPreviousExercise(day,name){return coachSessions(day).map(s=>(s.exercises||[]).find(e=>e.name===name)).find(Boolean)}
+function smartExerciseSummary(day,name){
+ const prev=smartPreviousExercise(day,name);if(!prev)return "First logged session — choose a comfortable working weight.";
+ const sets=(prev.sets||[]).filter(s=>s.weight!==""&&s.reps!=="");
+ return sets.length?"Last: "+sets.map(s=>s.weight+" lb × "+s.reps).join(" · "):"No complete previous sets.";
+}
+function smartSetHint(day,name,j){
+ const prev=smartPreviousExercise(day,name),s=prev?.sets?.[j];if(!s||s.weight===""||s.reps==="")return "No previous set logged.";
+ const range=coachRange(PROGRAM[day].exercises.find(e=>e[0]===name)?.[2]),w=Number(s.weight),r=Number(s.reps);
+ if(!Number.isFinite(w)||!Number.isFinite(r))return "Use your previous workout as reference.";
+ if(!range)return "Previous: "+w+" lb × "+r+"; choose your next target manually.";
+ const next=r>=range[1]?"Consider a small load increase if form was good.":r<range[0]?"Maintain or reduce load to reach target reps.":"Aim for "+Math.min(r+1,range[1])+" reps at the same weight.";
+ return "Previous set: "+w+" lb × "+r+" → "+next;
+}
+let restEndsAt=0,restTick=null;
+const restClock=document.getElementById("restClock"),restStatus=document.getElementById("restStatus");
+function showRest(){
+ const left=restEndsAt?Math.max(0,Math.ceil((restEndsAt-Date.now())/1000)):Number(document.getElementById("restDuration").value);
+ restClock.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+ if(restEndsAt&&left===0){restEndsAt=0;clearInterval(restTick);restTick=null;restStatus.textContent="Rest complete — ready for your next set.";if(navigator.vibrate)navigator.vibrate([150,80,150])}
+}
+function startRest(){restEndsAt=Date.now()+Number(document.getElementById("restDuration").value)*1000;restStatus.textContent="Resting…";clearInterval(restTick);restTick=setInterval(showRest,250);showRest()}
+document.getElementById("restStart").onclick=startRest;
+document.getElementById("restStop").onclick=()=>{restEndsAt=0;clearInterval(restTick);restTick=null;restStatus.textContent="Timer stopped.";showRest()};
+document.getElementById("restDuration").onchange=()=>{if(!restEndsAt)showRest()};
+function completeSmartSet(i,j){const s=draft[selectedDay]?.[i]?.sets?.[j];if(!s||s.weight===""||s.reps===""){restStatus.textContent="Enter weight and reps before marking this set done.";return}persistDraft();startRest();restStatus.textContent="Set "+(j+1)+" complete — rest started and draft saved."}
 
 initCloud();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
