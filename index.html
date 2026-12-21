@@ -65,12 +65,13 @@ nav.bottom button{background:none;border:0;color:var(--muted);font-size:12px;pad
 <h2>Body-weight & check-ins</h2><div class="card" id="checkinList"><div class="empty">No check-ins yet.</div></div>
 </section>
 <section id="settingsView" class="hidden">
-<h2>Data & settings</h2><div class="card"><p class="muted">Your logs are stored on this device in this browser. Export backups regularly, especially before changing phones or clearing browser data.</p><div class="actions"><button class="primary" id="exportData">Export backup</button><button class="secondary" id="importButton">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+<h2>Data & settings</h2><div class="card"><h3>Cloud sync</h3><p class="muted">Sign in to sync completed workouts and check-ins securely across devices. Your local logs remain available offline.</p><div class="field"><label>Email</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password"></div><div class="actions"><button class="primary" id="cloudSignIn">Sign in</button><button class="secondary" id="cloudSignUp">Create account</button></div><div class="actions"><button class="secondary" id="cloudSignOut">Sign out</button><button class="secondary" id="cloudSyncNow">Sync now</button></div><p class="small" id="cloudStatus" role="status" aria-live="polite">Not signed in. Your data is saved locally.</p></div><div class="card"><p class="muted">Your logs are stored on this device in this browser. Export backups regularly, especially before changing phones or clearing browser data.</p><div class="actions"><button class="primary" id="exportData">Export backup</button><button class="secondary" id="importButton">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
 <div class="card"><h3>Program</h3><p class="muted">Monday: Upper A · Wednesday: Lower A · Friday: Upper B · Sunday: Upper C. Tuesday is a full rest day for your 7–7 workday.</p><p class="small">Most working sets: 1–3 reps in reserve. Increase load when all sets reach the top of the rep range with good form.</p></div>
-<div class="card"><h3>Privacy</h3><p class="muted">This app does not send your workout or body data to a server. Data remains in local browser storage unless you export and share a backup.</p><button class="ghost danger" id="clearData">Delete all app data</button></div>
+<div class="card"><h3>Privacy</h3><p class="muted">Data is stored locally for offline use. When signed in, completed workouts and check-ins also sync to your private Supabase account.</p><button class="ghost danger" id="clearData">Delete all app data</button></div>
 </section>
 </main>
 <nav class="bottom"><button class="active" data-view="homeView">⌂<br>Home</button><button data-view="logView">＋<br>Log workout</button><button data-view="historyView">▤<br>History</button><button data-view="settingsView">⚙<br>Settings</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
 <script>
 const PROGRAM={
 monday:{title:"Upper A",subtitle:"Chest & Back",exercises:[
@@ -86,7 +87,7 @@ const DAYS=["monday","wednesday","friday","sunday"];
 const key="myTrainingTracker.v1";
 let data=load(), selectedDay="monday", draft={};
 function load(){try{return JSON.parse(localStorage.getItem(key))||{sessions:[],checkins:[]}}catch(e){return {sessions:[],checkins:[]}}}
-function persist(){localStorage.setItem(key,JSON.stringify(data));}
+function persist(){localStorage.setItem(key,JSON.stringify(data));if(window.cloudUser)scheduleCloudSync()}
 function dateNow(){return new Date().toISOString();}
 function fmtDate(s){return new Date(s).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
 function weekStart(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
@@ -127,6 +128,67 @@ document.getElementById("importButton").onclick=()=>document.getElementById("imp
 document.getElementById("importFile").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.checkins))throw Error();if(confirm("Replace current app data with this backup?")){data=obj;persist();renderHome();alert("Backup imported.")}}catch(err){alert("That backup file could not be read.")}e.target.value=""};
 document.getElementById("clearData").onclick=()=>{if(confirm("Permanently delete all workout and check-in data from this browser?")){data={sessions:[],checkins:[]};draft={};persist();localStorage.removeItem(key+".draft");renderHome();alert("App data deleted.")}};
 try{draft=JSON.parse(localStorage.getItem(key+".draft")||"{}")}catch(e){draft={}}
+
+let cloudClient=null,cloudTimer=null,cloudBusy=false,cloudLoaded=false;
+window.cloudUser=null;
+function cloudStatus(s){const el=document.getElementById("cloudStatus");if(el)el.textContent=s}
+function mergeRecords(a,b,k){const m=new Map();[...(b||[]),...(a||[])].forEach(x=>{if(x&&x[k]!=null)m.set(String(x[k]),x)});return [...m.values()].sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")))}
+function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date")}}
+async function pushCloud(){
+ if(!cloudClient||!window.cloudUser||cloudBusy||!cloudLoaded)return;
+ cloudBusy=true;cloudStatus("Syncing…");
+ try{
+   const {error}=await cloudClient.from("user_training_data").upsert({user_id:window.cloudUser.id,data,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   if(error)throw error;
+   cloudStatus("Connected · Synced "+new Date().toLocaleTimeString());
+ }catch(e){console.error(e);cloudStatus("Sync pending. Local changes are safe; try Sync now when online.")}
+ finally{cloudBusy=false}
+}
+function scheduleCloudSync(){clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,1200)}
+async function loadCloud(){
+ if(!cloudClient||!window.cloudUser)return;
+ cloudLoaded=false;cloudStatus("Loading cloud history…");
+ try{
+  const {data:row,error}=await cloudClient.from("user_training_data").select("data").eq("user_id",window.cloudUser.id).maybeSingle();
+  if(error)throw error;
+  if(row&&row.data){data=mergeTraining(data,row.data);localStorage.setItem(key,JSON.stringify(data));renderHome();renderHistory()}
+  cloudLoaded=true;await pushCloud();
+ }catch(e){console.error(e);cloudStatus("Signed in, but cloud setup or connection needs attention. Local data is safe.")}
+}
+async function initCloud(){
+ const cfg=window.MY_TRAINING_SUPABASE;
+ if(!cfg||!window.supabase){cloudStatus("Cloud unavailable. Local tracking still works.");return}
+ cloudClient=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const {data:auth}=await cloudClient.auth.getSession();
+ window.cloudUser=auth.session?.user||null;
+ if(window.cloudUser){document.getElementById("cloudEmail").value=window.cloudUser.email||"";await loadCloud()}
+ cloudClient.auth.onAuthStateChange((event,session)=>{
+  const old=window.cloudUser?.id;
+  window.cloudUser=session?.user||null;
+  if(event==="SIGNED_IN"&&window.cloudUser&&old!==window.cloudUser.id)setTimeout(loadCloud,0);
+  if(event==="SIGNED_OUT"){cloudLoaded=false;cloudStatus("Signed out. Local data remains on this device.")}
+ });
+ document.getElementById("cloudSignIn").onclick=async()=>{
+  const email=document.getElementById("cloudEmail").value.trim(),password=document.getElementById("cloudPassword").value;
+  if(!email||!password)return alert("Enter email and password.");
+  cloudStatus("Signing in…");
+  const {error}=await cloudClient.auth.signInWithPassword({email,password});
+  document.getElementById("cloudPassword").value="";
+  if(error)cloudStatus("Sign-in failed: "+error.message);
+ };
+ document.getElementById("cloudSignUp").onclick=async()=>{
+  const email=document.getElementById("cloudEmail").value.trim(),password=document.getElementById("cloudPassword").value;
+  if(!email||password.length<8)return alert("Enter email and a password with at least 8 characters.");
+  cloudStatus("Creating account…");
+  const {data:result,error}=await cloudClient.auth.signUp({email,password});
+  document.getElementById("cloudPassword").value="";
+  cloudStatus(error?"Sign-up failed: "+error.message:result.session?"Account created; syncing…":"Check your email to confirm your account, then sign in.");
+ };
+ document.getElementById("cloudSignOut").onclick=async()=>{const {error}=await cloudClient.auth.signOut();if(error)cloudStatus(error.message)};
+ document.getElementById("cloudSyncNow").onclick=async()=>{if(!window.cloudUser)return alert("Sign in first.");if(!cloudLoaded)await loadCloud();else await pushCloud()};
+}
+
+initCloud();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 renderHome();
 </script>
