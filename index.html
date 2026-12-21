@@ -64,13 +64,21 @@ nav.bottom button{background:none;border:0;color:var(--muted);font-size:12px;pad
 <h2>Training history</h2><div class="card" id="historyList"><div class="empty">Your completed workouts will appear here.</div></div>
 <h2>Body-weight & check-ins</h2><div class="card" id="checkinList"><div class="empty">No check-ins yet.</div></div>
 </section>
+<section id="coachView" class="hidden">
+<h2>Training insights</h2><p class="muted small">Calculated from your logged sets and check-ins. Suggestions are rules-based, not AI-generated.</p>
+<div class="grid" id="coachMetrics"></div>
+<div class="card"><h3>Weekly coaching review</h3><div id="coachReview" class="small" style="line-height:1.7;margin-top:10px"></div></div>
+<div class="card"><h3>Progressive overload recommendations</h3><div class="field"><label>Workout</label><select id="coachDay" style="width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px"><option value="monday">Monday · Upper A</option><option value="wednesday">Wednesday · Lower A</option><option value="friday">Friday · Upper B</option><option value="sunday">Sunday · Upper C</option></select></div><div id="coachSuggestions"></div></div>
+<div class="card"><h3>Recent workout comparison</h3><div id="coachComparison"></div></div>
+<div class="card"><h3>How these recommendations work</h3><p class="small">For each exercise, compare the last two logged sessions and track total completed sets, reps, and estimated volume (weight × reps). If every completed set reaches the top of the target rep range, consider increasing load next time. If performance drops, maintain load and prioritize recovery. For unilateral exercises, volume is approximate because per-side logging may differ.</p><p class="small">Planks and other timed sets are excluded from rep-based progression suggestions. This dashboard does not change your program automatically.</p></div>
+</section>
 <section id="settingsView" class="hidden">
 <h2>Data & settings</h2><div class="card"><h3>Cloud sync</h3><p class="muted">Sign in to sync completed workouts and check-ins securely across devices. Your local logs remain available offline.</p><div class="field"><label>Email</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password"></div><div class="actions"><button class="primary" id="cloudSignIn">Sign in</button><button class="secondary" id="cloudSignUp">Create account</button></div><div class="actions"><button class="secondary" id="cloudSignOut">Sign out</button><button class="secondary" id="cloudSyncNow">Sync now</button></div><p class="small" id="cloudStatus" role="status" aria-live="polite">Not signed in. Your data is saved locally.</p></div><div class="card"><p class="muted">Your logs are stored on this device in this browser. Export backups regularly, especially before changing phones or clearing browser data.</p><div class="actions"><button class="primary" id="exportData">Export backup</button><button class="secondary" id="importButton">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
 <div class="card"><h3>Program</h3><p class="muted">Monday: Upper A · Wednesday: Lower A · Friday: Upper B · Sunday: Upper C. Tuesday is a full rest day for your 7–7 workday.</p><p class="small">Most working sets: 1–3 reps in reserve. Increase load when all sets reach the top of the rep range with good form.</p></div>
 <div class="card"><h3>Privacy</h3><p class="muted">Data is stored locally for offline use. When signed in, completed workouts and check-ins also sync to your private Supabase account.</p><button class="ghost danger" id="clearData">Delete all app data</button></div>
 </section>
 </main>
-<nav class="bottom"><button class="active" data-view="homeView">⌂<br>Home</button><button data-view="logView">＋<br>Log workout</button><button data-view="historyView">▤<br>History</button><button data-view="settingsView">⚙<br>Settings</button></nav>
+<nav class="bottom"><button class="active" data-view="homeView">⌂<br>Home</button><button data-view="logView">＋<br>Log workout</button><button data-view="historyView">▤<br>History</button><button data-view="coachView">▥<br>Coach</button><button data-view="settingsView">⚙<br>Settings</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
 <script>
 const PROGRAM={
@@ -93,7 +101,7 @@ function fmtDate(s){return new Date(s).toLocaleDateString(undefined,{month:"shor
 function weekStart(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function sameWeek(s){return new Date(s)>=weekStart()}
 function latestSession(day){return data.sessions.filter(s=>s.day===day).sort((a,b)=>b.date.localeCompare(a.date))[0]}
-function switchView(id){document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));document.getElementById("workoutTabs").classList.toggle("hidden",id!=="logView");if(id==="homeView")renderHome();if(id==="historyView")renderHistory();if(id==="logView")renderWorkout()}
+function switchView(id){document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));document.getElementById("workoutTabs").classList.toggle("hidden",id!=="logView");if(id==="homeView")renderHome();if(id==="historyView")renderHistory();if(id==="coachView")renderCoach();if(id==="logView")renderWorkout()}
 document.querySelectorAll("nav.bottom button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{selectedDay=b.dataset.day;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));renderWorkout()});
 function renderHome(){
@@ -151,7 +159,7 @@ async function loadCloud(){
  try{
   const {data:row,error}=await cloudClient.from("user_training_data").select("data").eq("user_id",window.cloudUser.id).maybeSingle();
   if(error)throw error;
-  if(row&&row.data){data=mergeTraining(data,row.data);localStorage.setItem(key,JSON.stringify(data));renderHome();renderHistory()}
+  if(row&&row.data){data=mergeTraining(data,row.data);localStorage.setItem(key,JSON.stringify(data));renderHome();renderHistory();renderCoach()}
   cloudLoaded=true;await pushCloud();
  }catch(e){console.error(e);cloudStatus("Signed in, but cloud setup or connection needs attention. Local data is safe.")}
 }
@@ -187,6 +195,69 @@ async function initCloud(){
  document.getElementById("cloudSignOut").onclick=async()=>{const {error}=await cloudClient.auth.signOut();if(error)cloudStatus(error.message)};
  document.getElementById("cloudSyncNow").onclick=async()=>{if(!window.cloudUser)return alert("Sign in first.");if(!cloudLoaded)await loadCloud();else await pushCloud()};
 }
+
+
+function coachEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function coachNum(v){const n=Number(v);return Number.isFinite(n)&&n>=0?n:null}
+function coachExerciseStats(e){
+ const sets=(e?.sets||[]).map(s=>({w:coachNum(s.weight),r:coachNum(s.reps)})).filter(s=>s.w!==null&&s.r!==null&&s.r>0);
+ return {sets:sets.length,reps:sets.reduce((a,s)=>a+s.r,0),volume:sets.reduce((a,s)=>a+s.w*s.r,0),maxWeight:sets.length?Math.max(...sets.map(s=>s.w)):0,rows:sets};
+}
+function coachSessions(day){return [...(data.sessions||[])].filter(s=>s.day===day).sort((a,b)=>new Date(b.date)-new Date(a.date))}
+function coachRange(s){const m=String(s||"").match(/(\d+)\s*[–-]\s*(\d+)/);return m?[+m[1],+m[2]]:null}
+function coachCompare(day){
+ const sessions=coachSessions(day),last=sessions[0],prior=sessions[1];
+ if(!last)return [];
+ return (last.exercises||[]).map((e,i)=>{
+  const now=coachExerciseStats(e),before=coachExerciseStats(prior?.exercises?.find(p=>p.name===e.name));
+  const range=coachRange(PROGRAM[day]?.exercises?.find(p=>p[0]===e.name)?.[2]);
+  let advice="Log at least one completed set to receive a recommendation.",kind="neutral";
+  if(now.sets){
+   if(!range){advice="Track consistent sets and duration; timed work has no automatic load recommendation."}
+   else if(now.rows.every(s=>s.r>=range[1])){
+    advice="All logged sets reached the top of the rep range. Consider a small load increase next session if form and effort were appropriate.";kind="up";
+   }else if(prior&&before.sets&&now.volume<before.volume*.9){
+    advice="Volume is down more than 10% versus the prior session. Maintain load and assess fatigue, technique, and recovery.";kind="down";
+   }else if(now.rows.some(s=>s.r<range[0])){
+    advice="Some sets are below the target rep range. Maintain or slightly reduce load until reps are consistently in range.";kind="hold";
+   }else{advice="Keep the load and build reps toward the top of the target range.";kind="hold"}
+  }
+  return {name:e.name,now,before,prior:!!prior,advice,kind,range};
+ });
+}
+function coachMetric(label,value,detail){return '<div class="metric"><span class="small">'+coachEsc(label)+'</span><strong style="font-size:22px">'+coachEsc(value)+'</strong><span class="small">'+coachEsc(detail)+'</span></div>'}
+function renderCoach(){
+ const metrics=document.getElementById("coachMetrics");if(!metrics)return;
+ const sessions=[...(data.sessions||[])].sort((a,b)=>new Date(b.date)-new Date(a.date));
+ const now=new Date(),week=weekStart(now),lastWeek=new Date(week);lastWeek.setDate(lastWeek.getDate()-7);
+ const thisWeek=sessions.filter(s=>new Date(s.date)>=week),previousWeek=sessions.filter(s=>{const d=new Date(s.date);return d>=lastWeek&&d<week});
+ const start28=new Date(now);start28.setDate(start28.getDate()-28);
+ const recent=sessions.filter(s=>new Date(s.date)>=start28);
+ const totalVolume=recent.reduce((a,s)=>a+(s.exercises||[]).reduce((b,e)=>b+coachExerciseStats(e).volume,0),0);
+ const checkins=[...(data.checkins||[])].filter(c=>coachNum(c.weight)!==null).sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const first=checkins[0],last=checkins[checkins.length-1];
+ const weightChange=checkins.length>=2?+(Number(last.weight)-Number(first.weight)).toFixed(1):null;
+ metrics.innerHTML=coachMetric("This week",thisWeek.length+" / 4","Completed sessions")+coachMetric("Last week",previousWeek.length+" / 4","Completed sessions")+coachMetric("Last 28 days",recent.length,"Workouts")+coachMetric("28-day volume",Math.round(totalVolume).toLocaleString()+" lb","Approx. logged load × reps");
+ const reviews=[];
+ if(!sessions.length)reviews.push("Log your first workout to start tracking training progress.");
+ else{
+  reviews.push("You completed "+thisWeek.length+" of 4 planned sessions so far this week; last week you completed "+previousWeek.length+".");
+  if(previousWeek.length<4)reviews.push("If last week was a full training week, review which planned days were missed before adding extra volume.");
+  if(recent.length>=4)reviews.push("You logged "+recent.length+" sessions in the past 28 days, totaling about "+Math.round(totalVolume).toLocaleString()+" lb of estimated training volume. Volume is not a direct measure of muscle growth.");
+ }
+ if(weightChange!==null)reviews.push("Across your available weight check-ins, weight changed "+(weightChange>0?"+":"")+weightChange.toFixed(1)+" lb ("+fmtDate(first.date)+" to "+fmtDate(last.date)+"). Use consistent morning weigh-ins and weekly averages for better trends.");
+ else reviews.push("Add at least two body-weight check-ins to display a weight trend.");
+ const completed=sessions.flatMap(s=>(s.exercises||[]).map(e=>coachExerciseStats(e))).filter(x=>x.sets).length;
+ if(completed<5)reviews.push("More logged working sets will make exercise comparisons and progression suggestions more useful.");
+ document.getElementById("coachReview").innerHTML=reviews.map(x=>"<p>"+coachEsc(x)+"</p>").join("");
+ const day=document.getElementById("coachDay").value,comp=coachCompare(day),lastSession=coachSessions(day)[0];
+ document.getElementById("coachSuggestions").innerHTML=comp.length?comp.map(x=>'<div class="history-item"><b>'+coachEsc(x.name)+'</b><div class="small">'+coachEsc(x.advice)+'</div></div>').join(""):'<div class="empty">Complete this workout to get recommendations.</div>';
+ document.getElementById("coachComparison").innerHTML=lastSession?'<p class="small">Latest '+coachEsc(fmtDate(lastSession.date))+' vs. previous session. Volume = weight × reps across logged sets.</p>'+comp.map(x=>{
+  const delta=x.prior&&x.before.sets?x.now.volume-x.before.volume:null;
+  return '<div class="history-item"><b>'+coachEsc(x.name)+'</b><div class="small">Latest: '+x.now.sets+' sets · '+x.now.reps+' reps · '+Math.round(x.now.volume).toLocaleString()+' lb volume</div><div class="small">'+(delta===null?'Previous comparison unavailable':'Previous: '+Math.round(x.before.volume).toLocaleString()+' lb · Change: '+(delta>0?'+':'')+Math.round(delta).toLocaleString()+' lb')+'</div></div>'
+ }).join(""):'<div class="empty">No workouts logged for this day yet.</div>';
+}
+document.getElementById("coachDay").onchange=renderCoach;
 
 initCloud();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
