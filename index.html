@@ -67,13 +67,13 @@ nav.bottom button{background:none;border:0;color:var(--muted);font-size:12px;pad
 <section id="coachView" class="hidden">
 <h2>Training insights</h2><p class="muted small">Calculated from your logged sets and check-ins. Suggestions are rules-based, not AI-generated.</p>
 <div class="card"><h3>Free coaching report</h3><p class="small">Instant, private, rules-based analysis using your saved workouts and check-ins. No paid API or account needed. Suggestions never change your program automatically.</p><button class="primary" id="generateFreeReview">Generate Free Coaching Report</button><p class="small" id="freeReviewStatus" role="status" aria-live="polite">Runs on your device at no additional cost.</p><div id="freeReviewOutput" style="white-space:pre-wrap;line-height:1.6"></div></div><div class="grid" id="coachMetrics"></div>
-<div class="card"><h3>Weekly coaching review</h3><div id="coachReview" class="small" style="line-height:1.7;margin-top:10px"></div></div>
+<div class="card"><h3>Apple Health trends</h3><p class="small">Import daily metrics with a free iPhone Shortcut. No paid API, and no direct access to Apple Health from this website.</p><div id="healthSummary" class="small"></div></div><div class="card"><h3>Weekly coaching review</h3><div id="coachReview" class="small" style="line-height:1.7;margin-top:10px"></div></div>
 <div class="card"><h3>Progressive overload recommendations</h3><div class="field"><label>Workout</label><select id="coachDay" style="width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px"><option value="monday">Monday · Upper A</option><option value="wednesday">Wednesday · Lower A</option><option value="friday">Friday · Upper B</option><option value="sunday">Sunday · Upper C</option></select></div><div id="coachSuggestions"></div></div>
 <div class="card"><h3>Recent workout comparison</h3><div id="coachComparison"></div></div>
 <div class="card"><h3>How these recommendations work</h3><p class="small">For each exercise, compare the last two logged sessions and track total completed sets, reps, and estimated volume (weight × reps). If every completed set reaches the top of the target rep range, consider increasing load next time. If performance drops, maintain load and prioritize recovery. For unilateral exercises, volume is approximate because per-side logging may differ.</p><p class="small">Planks and other timed sets are excluded from rep-based progression suggestions. This dashboard does not change your program automatically.</p></div>
 </section>
 <section id="settingsView" class="hidden">
-<h2>Data & settings</h2><div class="card"><h3>Cloud sync</h3><p class="muted">Sign in to sync completed workouts and check-ins securely across devices. Your local logs remain available offline.</p><div class="field"><label>Email</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password"></div><div class="actions"><button class="primary" id="cloudSignIn">Sign in</button><button class="secondary" id="cloudSignUp">Create account</button></div><div class="actions"><button class="secondary" id="cloudSignOut">Sign out</button><button class="secondary" id="cloudSyncNow">Sync now</button></div><p class="small" id="cloudStatus" role="status" aria-live="polite">Not signed in. Your data is saved locally.</p></div><div class="card"><p class="muted">Your logs are stored on this device in this browser. Export backups regularly, especially before changing phones or clearing browser data.</p><div class="actions"><button class="primary" id="exportData">Export backup</button><button class="secondary" id="importButton">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+<h2>Data & settings</h2><div class="card"><h3>Apple Health Shortcut import</h3><p class="small">Run your iPhone Shortcut to copy today’s HRV, resting heart rate, and sleep duration. Paste its output here and tap Import. Values are saved with your training data and sync with your account if signed in.</p><div class="field"><label for="healthImport">Shortcut output (HRV | resting HR | sleep minutes)</label><input id="healthImport" placeholder="58 | 52 | 462"></div><div class="actions"><button class="primary" id="importHealth">Import today’s health data</button></div><p class="small" id="healthImportStatus" role="status">No import yet. HRV in milliseconds, resting HR in bpm, sleep in minutes.</p><p class="small">Health data is sensitive. Only import what you want stored in this app and its cloud account.</p></div><div class="card"><h3>Cloud sync</h3><p class="muted">Sign in to sync completed workouts and check-ins securely across devices. Your local logs remain available offline.</p><div class="field"><label>Email</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Password"></div><div class="actions"><button class="primary" id="cloudSignIn">Sign in</button><button class="secondary" id="cloudSignUp">Create account</button></div><div class="actions"><button class="secondary" id="cloudSignOut">Sign out</button><button class="secondary" id="cloudSyncNow">Sync now</button></div><p class="small" id="cloudStatus" role="status" aria-live="polite">Not signed in. Your data is saved locally.</p></div><div class="card"><p class="muted">Your logs are stored on this device in this browser. Export backups regularly, especially before changing phones or clearing browser data.</p><div class="actions"><button class="primary" id="exportData">Export backup</button><button class="secondary" id="importButton">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
 <div class="card"><h3>Program</h3><p class="muted">Monday: Upper A · Wednesday: Lower A · Friday: Upper B · Sunday: Upper C. Tuesday is a full rest day for your 7–7 workday.</p><p class="small">Most working sets: 1–3 reps in reserve. Increase load when all sets reach the top of the rep range with good form.</p></div>
 <div class="card"><h3>Privacy</h3><p class="muted">Data is stored locally for offline use. When signed in, completed workouts and check-ins also sync to your private Supabase account.</p><button class="ghost danger" id="clearData">Delete all app data</button></div>
 </section>
@@ -143,7 +143,7 @@ let cloudClient=null,cloudTimer=null,cloudBusy=false,cloudLoaded=false;
 window.cloudUser=null;
 function cloudStatus(s){const el=document.getElementById("cloudStatus");if(el)el.textContent=s}
 function mergeRecords(a,b,k){const m=new Map();[...(b||[]),...(a||[])].forEach(x=>{if(x&&x[k]!=null)m.set(String(x[k]),x)});return [...m.values()].sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")))}
-function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date")}}
+function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date"),healthDays:mergeRecords(a.healthDays,b.healthDays,"day")}}
 async function pushCloud(){
  if(!cloudClient||!window.cloudUser||cloudBusy||!cloudLoaded)return;
  cloudBusy=true;cloudStatus("Syncing…");
@@ -229,6 +229,7 @@ function coachCompare(day){
 }
 function coachMetric(label,value,detail){return '<div class="metric"><span class="small">'+coachEsc(label)+'</span><strong style="font-size:22px">'+coachEsc(value)+'</strong><span class="small">'+coachEsc(detail)+'</span></div>'}
 function renderCoach(){
+ renderHealthSummary();
  const metrics=document.getElementById("coachMetrics");if(!metrics)return;
  const sessions=[...(data.sessions||[])].sort((a,b)=>new Date(b.date)-new Date(a.date));
  const now=new Date(),week=weekStart(now),lastWeek=new Date(week);lastWeek.setDate(lastWeek.getDate()-7);
@@ -374,6 +375,39 @@ document.getElementById("restStart").onclick=startRest;
 document.getElementById("restStop").onclick=()=>{restEndsAt=0;clearInterval(restTick);restTick=null;restStatus.textContent="Timer stopped.";showRest()};
 document.getElementById("restDuration").onchange=()=>{if(!restEndsAt)showRest()};
 function completeSmartSet(i,j){const s=draft[selectedDay]?.[i]?.sets?.[j];if(!s||s.weight===""||s.reps===""){restStatus.textContent="Enter weight and reps before marking this set done.";return}persistDraft();startRest();restStatus.textContent="Set "+(j+1)+" complete — rest started and draft saved."}
+
+
+function healthDayKey(d=new Date()){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
+function parseHealthImport(s){
+ const parts=String(s||"").trim().split(/\s*[|,;\t]\s*/);
+ if(parts.length!==3)return null;
+ const [hrv,rhr,sleepMinutes]=parts.map(Number);
+ if(![hrv,rhr,sleepMinutes].every(Number.isFinite)||hrv<=0||hrv>500||rhr<25||rhr>200||sleepMinutes<0||sleepMinutes>1440)return null;
+ return {hrv:Math.round(hrv*10)/10,restingHeartRate:Math.round(rhr),sleepMinutes:Math.round(sleepMinutes)};
+}
+document.getElementById("importHealth").onclick=()=>{
+ const v=parseHealthImport(document.getElementById("healthImport").value),status=document.getElementById("healthImportStatus");
+ if(!v){status.textContent="Could not import. Enter three values, for example: 58 | 52 | 462. Sleep must be minutes.";return}
+ const day=healthDayKey();data.healthDays=Array.isArray(data.healthDays)?data.healthDays:[];
+ const idx=data.healthDays.findIndex(x=>x.day===day);
+ const record={day,...v,importedAt:dateNow()};
+ if(idx>=0)data.healthDays[idx]=record;else data.healthDays.push(record);
+ data.healthDays.sort((a,b)=>a.day.localeCompare(b.day));persist();
+ status.textContent="Saved "+day+": HRV "+v.hrv+" ms, resting HR "+v.restingHeartRate+" bpm, sleep "+Math.floor(v.sleepMinutes/60)+"h "+v.sleepMinutes%60+"m. Re-importing today replaces today's values.";
+ document.getElementById("healthImport").value="";
+};
+function renderHealthSummary(){
+ const el=document.getElementById("healthSummary");if(!el)return;
+ const days=[...(data.healthDays||[])].sort((a,b)=>b.day.localeCompare(a.day));
+ if(!days.length){el.textContent="No Apple Health imports yet. Set up your Shortcut and import your first day in Settings.";return}
+ const last=days[0],recent=days.slice(0,7),avg=(k)=>recent.reduce((a,x)=>a+Number(x[k]),0)/recent.length;
+ const history=days.slice(1,15),baseline=k=>history.length>=5?history.reduce((a,x)=>a+Number(x[k]),0)/history.length:null;
+ const bh=baseline("hrv"),br=baseline("restingHeartRate");
+ let note="Use several weeks of trends alongside your actual workout performance; one day alone does not determine readiness.";
+ if(bh&&br&&last.hrv<bh*.85&&last.restingHeartRate>br+5)note="HRV is below and resting HR is above your recent averages. Check sleep, stress and how you feel; consider avoiding extra volume today.";
+ el.textContent="Latest: "+last.day+" · HRV "+last.hrv+" ms · Resting HR "+last.restingHeartRate+" bpm · Sleep "+Math.floor(last.sleepMinutes/60)+"h "+last.sleepMinutes%60+"m.\n"+recent.length+"-day imported average: HRV "+avg("hrv").toFixed(0)+" ms · Resting HR "+avg("restingHeartRate").toFixed(0)+" bpm · Sleep "+(avg("sleepMinutes")/60).toFixed(1)+"h.\n"+note;
+ el.style.whiteSpace="pre-line";
+}
 
 initCloud();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
