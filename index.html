@@ -299,7 +299,8 @@ function renderCoach(){
  const checkins=[...(data.checkins||[])].filter(c=>coachNum(c.weight)!==null).sort((a,b)=>new Date(a.date)-new Date(b.date));
  const first=checkins[0],last=checkins[checkins.length-1];
  const weightChange=checkins.length>=2?+(Number(last.weight)-Number(first.weight)).toFixed(1):null;
- metrics.innerHTML=coachMetric("This week",thisWeek.length+" / 4","Workouts")+coachMetric("Last 28 days",recent.length,"Workouts");\n document.getElementById("coachExtraMetrics").innerHTML=coachMetric("Last week",previousWeek.length+" / 4","Workouts")+coachMetric("28-day volume",Math.round(totalVolume).toLocaleString()+" lb","Approx. load × reps");
+ metrics.innerHTML=coachMetric("This week",thisWeek.length+" / 4","Workouts")+coachMetric("Last 28 days",recent.length,"Workouts");
+ document.getElementById("coachExtraMetrics").innerHTML=coachMetric("Last week",previousWeek.length+" / 4","Workouts")+coachMetric("28-day volume",Math.round(totalVolume).toLocaleString()+" lb","Approx. load × reps");
  const reviews=[];
  if(!sessions.length)reviews.push("Log your first workout to start tracking training progress.");
  else{
