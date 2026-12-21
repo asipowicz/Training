@@ -90,6 +90,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fold-body .history-item:first-child{border-top:0}
 .health-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.health-quick>div{background:var(--panel2);border-radius:10px;padding:10px 8px}.health-quick span{display:block;font-size:12px}.health-quick strong{display:block;font-size:18px;line-height:1.5;white-space:nowrap}.health-quick strong small{font-size:11px;font-weight:500}.health-more{margin-top:11px}.health-more summary{font-size:13px;color:var(--blue);cursor:pointer}.health-more p{margin:9px 0 0;font-size:13px;line-height:1.6}@media(max-width:360px){.health-quick{gap:5px}.health-quick strong{font-size:16px}}
 .block-card{margin-bottom:14px}.block-week{font-size:27px;font-weight:800;letter-spacing:-.02em;margin:10px 0 1px}.block-week span{font-size:15px;font-weight:500;color:var(--muted)}.block-track{height:8px;border-radius:20px;background:var(--panel2);overflow:hidden;margin:13px 0 10px}.block-track>div{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .2s}.block-meta{font-size:13px;color:var(--blue)}.block-card #blockReview{margin:10px 0 0}
+.review-item{border-top:1px solid var(--line);padding:13px 0}.review-item:first-child{border-top:0}.review-item p{margin:7px 0}.review-item button{margin-top:10px}#programReviewDay{width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}
 </style>
 </head>
 <body>
@@ -126,6 +127,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div class="coach-heading"><h2>Coach</h2><p class="small">Your training at a glance.</p></div>
 <div class="card block-card"><div class="row"><h3>Training block</h3><span class="pill" id="blockPhase">12-week plan</span></div><div id="blockOverview"></div><div class="block-track" aria-label="Training block progress"><div id="blockProgress"></div></div><div class="block-meta" id="blockMilestones"></div><p class="small" id="blockReview"></p></div><div class="grid" id="coachMetrics"></div>
 <div class="card coach-feature"><div class="coach-section-title"><h3>Recovery</h3><span class="pill">Apple Health</span></div><div id="healthSummary" class="small"></div></div>
+<details class="coach-fold" open><summary><span>Program review & changes</span><span class="fold-hint">Review suggestions before applying</span></summary><div class="fold-body"><p class="small" id="programReviewIntro"></p><div class="field"><label for="programReviewDay">Workout</label><select id="programReviewDay"><option value="monday">Monday · Upper A</option><option value="wednesday">Wednesday · Lower A</option><option value="friday">Friday · Upper B</option><option value="sunday">Sunday · Upper C</option></select></div><div id="programReviewList"></div><div class="actions"><button class="secondary" id="programResetDay">Restore original workout</button></div><p class="small" id="programReviewStatus" role="status" aria-live="polite"></p></div></details>
 <details class="coach-fold"><summary><span>Weekly review</span><span class="fold-hint">Consistency & weight trends</span></summary><div class="fold-body"><div class="grid" id="coachExtraMetrics"></div><div id="coachReview"></div></div></details>
 <details class="coach-fold"><summary><span>Exercise progression</span><span class="fold-hint">What to aim for next</span></summary><div class="fold-body"><div class="field"><label for="coachDay">Workout</label><select id="coachDay" style="width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px"><option value="monday">Monday · Upper A</option><option value="wednesday">Wednesday · Lower A</option><option value="friday">Friday · Upper B</option><option value="sunday">Sunday · Upper C</option></select></div><div id="coachSuggestions"></div></div></details>
 <details class="coach-fold"><summary><span>Workout comparison</span><span class="fold-hint">Sets, reps & volume</span></summary><div class="fold-body" id="coachComparison"></div></details>
@@ -165,12 +167,14 @@ function switchView(id){document.querySelectorAll("main section").forEach(x=>x.c
 document.querySelectorAll("nav.bottom button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{selectedDay=b.dataset.day;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));renderWorkout()});
 function renderHome(){
+refreshProgram();
 let count=data.sessions.filter(s=>sameWeek(s.date)).length;document.getElementById("weekCount").textContent=Math.min(count,4)+" / 4";
 let last=data.checkins[0];document.getElementById("currentWeight").textContent=(last?.weight||"228")+" lb";
 document.getElementById("planList").innerHTML=DAYS.map(d=>{let p=PROGRAM[d],done=data.sessions.some(s=>s.day===d&&sameWeek(s.date));return `<div class="workout"><div class="day">${d.slice(0,3).toUpperCase()}</div><div class="workout-info"><b>${p.title}</b><span class="small">${p.subtitle}</span></div><span class="pill">${done?"Completed":"Planned"}</span></div>`}).join("");
 }
 function emptyDraft(day){return PROGRAM[day].exercises.map(([name,n])=>({name,sets:Array.from({length:n},()=>({weight:"",reps:""}))}))}
 function renderWorkout(){
+refreshProgram();
 let p=PROGRAM[selectedDay],prev=latestSession(selectedDay);document.getElementById("workoutTitle").textContent=p.title;document.getElementById("workoutSubtitle").textContent=p.subtitle;
 document.getElementById("previousSummary").textContent=prev?fmtDate(prev.date)+" · "+prev.exercises.length+" exercises":"No previous log yet";
 document.getElementById("sessionStatus").textContent=draft[selectedDay]?"Draft saved":"Ready";
@@ -203,7 +207,15 @@ let cloudClient=null,cloudTimer=null,cloudBusy=false,cloudLoaded=false;
 window.cloudUser=null;
 function cloudStatus(s){const el=document.getElementById("cloudStatus");if(el)el.textContent=s}
 function mergeRecords(a,b,k){const m=new Map();[...(b||[]),...(a||[])].forEach(x=>{if(x&&x[k]!=null)m.set(String(x[k]),x)});return [...m.values()].sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")))}
-function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date"),healthDays:mergeRecords(a.healthDays,b.healthDays,"day")}}
+function mergeProgramOverrides(local,remote){
+ const merged=JSON.parse(JSON.stringify(remote||{}));
+ for(const [block,days] of Object.entries(local||{})){
+  merged[block]??={};
+  for(const [day,changes] of Object.entries(days||{}))merged[block][day]={...(merged[block][day]||{}),...changes};
+ }
+ return merged;
+}
+function mergeTraining(a,b){return {sessions:mergeRecords(a.sessions,b.sessions,"id"),checkins:mergeRecords(a.checkins,b.checkins,"date"),healthDays:mergeRecords(a.healthDays,b.healthDays,"day"),programOverrides:mergeProgramOverrides(a.programOverrides,b.programOverrides)}}
 async function pushCloud(){
  if(!cloudClient||!window.cloudUser||cloudBusy||!cloudLoaded)return;
  cloudBusy=true;cloudStatus("Syncing…");
@@ -289,6 +301,63 @@ function coachCompare(day){
 }
 function coachMetric(label,value,detail){return '<div class="metric"><span class="small">'+coachEsc(label)+'</span><strong style="font-size:22px">'+coachEsc(value)+'</strong><span class="small">'+coachEsc(detail)+'</span></div>'}
 
+
+const BASE_PROGRAM=JSON.parse(JSON.stringify(PROGRAM));
+function activeProgram(day){
+ const b=trainingBlock(),id=b?b.blockIndex:0;
+ const entry=data.programOverrides?.[String(id)]?.[day];
+ if(!entry)return BASE_PROGRAM[day];
+ return {...BASE_PROGRAM[day],exercises:BASE_PROGRAM[day].exercises.map((row,i)=>{
+  const change=entry[String(i)];
+  return change?[row[0],change.sets,change.range]:row.slice();
+ })};
+}
+function refreshProgram(){
+ for(const day of DAYS)PROGRAM[day]=activeProgram(day);
+}
+function reviewProposals(day){
+ const p=PROGRAM[day],history=coachSessions(day),suggestions=[];
+ p.exercises.forEach((row,i)=>{
+  const name=row[0],range=coachRange(row[2]);
+  if(!range)return;
+  const recent=history.slice(0,4).map(s=>coachExerciseStats((s.exercises||[]).find(e=>e.name===name))).filter(x=>x.sets>0);
+  if(recent.length<3)return;
+  const allTop=recent.slice(0,3).every(x=>x.rows.length>=row[1]&&x.rows.every(z=>z.r>=range[1]));
+  const below=recent.slice(0,3).every(x=>x.rows.some(z=>z.r<range[0]));
+  if(allTop){
+   suggestions.push({index:i,name,sets:row[1],range:row[2],proposedSets:row[1],proposedRange:row[2],reason:"Top of the rep range reached in the last 3 logged sessions. Keep the prescription and consider a small weight increase.",action:"weight"});
+  }else if(below&&range[0]>5){
+   const newLow=Math.max(5,range[0]-2),newHigh=Math.max(newLow+2,range[1]-2);
+   suggestions.push({index:i,name,sets:row[1],range:row[2],proposedSets:row[1],proposedRange:newLow+"–"+newHigh,reason:"Reps fell below target in 3 consecutive sessions. A slightly lower rep target may help rebuild performance; also assess load and recovery.",action:"range"});
+  }
+ });
+ return suggestions;
+}
+function renderProgramReview(){
+ const day=document.getElementById("programReviewDay").value,items=reviewProposals(day),history=coachSessions(day);
+ const b=trainingBlock(),due=b&&(b.week===4||b.week===8||b.week===12);
+ document.getElementById("programReviewIntro").textContent=(due?"Scheduled review week. ":"You can preview suggestions anytime. ")+"Changes affect future workout templates only. At least 3 logged sessions per exercise are needed.";
+ const list=document.getElementById("programReviewList");
+ list.innerHTML=items.length?items.map(x=>'<div class="review-item"><b>'+coachEsc(x.name)+'</b><p class="small">'+coachEsc(x.reason)+'</p><div class="small">Current: '+coachEsc(x.sets+" sets × "+x.range)+' · Proposed: '+coachEsc(x.proposedSets+" sets × "+x.proposedRange)+'</div>'+(x.action==="range"?'<button class="secondary" data-approve="'+x.index+'">Approve rep-range change</button>':'<span class="pill">Keep plan · increase load when ready</span>')+'</div>').join(""):'<p class="small">No changes recommended yet for this workout. '+(history.length<3?"Keep logging your sessions to build a reliable comparison.":"Continue progressing your current plan.")+'</p>';
+ list.querySelectorAll("[data-approve]").forEach(btn=>btn.onclick=()=>{
+  const item=items.find(x=>x.index===+btn.dataset.approve);if(!item)return;
+  if(!confirm("Apply "+item.name+" rep target "+item.proposedRange+" to future workouts? Completed workout history stays unchanged."))return;
+  const id=String(trainingBlock()?.blockIndex??0);
+  data.programOverrides??={};data.programOverrides[id]??={};data.programOverrides[id][day]??={};
+  data.programOverrides[id][day][String(item.index)]={sets:item.proposedSets,range:item.proposedRange};
+  persist();refreshProgram();delete draft[day];renderProgramReview();
+  document.getElementById("programReviewStatus").textContent="Approved. Future "+PROGRAM[day].title+" workouts now use the new rep range. Any unsaved draft for this day was cleared.";
+ });
+ document.getElementById("programResetDay").disabled=!Object.keys(data.programOverrides?.[String(b?.blockIndex??0)]?.[day]||{}).length;
+}
+document.getElementById("programReviewDay").onchange=renderProgramReview;
+document.getElementById("programResetDay").onclick=()=>{
+ const day=document.getElementById("programReviewDay").value,id=String(trainingBlock()?.blockIndex??0);
+ if(!confirm("Restore original "+BASE_PROGRAM[day].title+" sets and rep targets for future workouts?"))return;
+ data.programOverrides??={};data.programOverrides[id]??={};data.programOverrides[id][day]={};
+ persist();refreshProgram();delete draft[day];renderProgramReview();
+ document.getElementById("programReviewStatus").textContent="Original workout restored. Any unsaved draft for this day was cleared.";
+};
 function trainingBlock(){
  const valid=(data.sessions||[]).map(s=>new Date(s.date)).filter(d=>Number.isFinite(d.getTime())).sort((a,b)=>a-b);
  if(!valid.length)return null;
@@ -313,7 +382,7 @@ function renderTrainingBlock(){
 }
 
 function renderCoach(){
- renderTrainingBlock();
+ refreshProgram();renderTrainingBlock();renderProgramReview();
  renderHealthSummary();
  const metrics=document.getElementById("coachMetrics");if(!metrics)return;
  const sessions=[...(data.sessions||[])].sort((a,b)=>new Date(b.date)-new Date(a.date));
