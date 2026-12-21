@@ -28,3 +28,15 @@ Run the Shortcut, open **My Training → Settings → Apple Health Shortcut impo
 - HRV is an SDNN measurement and is not necessarily interchangeable with Bevel's recovery score.
 - Apple Health can hold overlapping sleep samples from multiple apps; filter to one source or validate totals.
 - iOS background Shortcut execution and Health permission prompts vary; begin by running manually.
+
+
+## One-tap opening (new)
+
+Keep your existing Shortcut actions that produce the Text value `HRV | RHR | SleepMinutes` (for example `58 | 52 | 462`). Replace or supplement Copy to Clipboard with:
+
+1. Add **URL Encode** (also called **Encode URL**) and set its input to the existing three-number Text result.
+2. Add a **Text** action containing `https://asipowicz.github.io/Training/?health=` followed immediately by the **encoded output magic variable** (not the literal variable name).
+3. Add **Open URLs**, using the new Text action as its URL.
+4. Run the Shortcut. My Training opens Settings with the values prefilled. Check all three numbers and tap **Confirm health import**. **Cancel** discards them. No import happens without confirmation.
+
+**Privacy warning:** URL parameters can be exposed to browser history, network infrastructure or access logs before the app clears them. This method sends HRV, resting heart rate and sleep duration in the URL to GitHub Pages. Do not include names, passwords, or identifying information. For greater privacy, keep using the clipboard/paste method instead. The app immediately removes the health parameter from its displayed address and never saves the values until confirmation.
