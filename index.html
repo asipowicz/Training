@@ -89,6 +89,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fold-body p{margin:8px 0}
 .fold-body .history-item:first-child{border-top:0}
 .health-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.health-quick>div{background:var(--panel2);border-radius:10px;padding:10px 8px}.health-quick span{display:block;font-size:12px}.health-quick strong{display:block;font-size:18px;line-height:1.5;white-space:nowrap}.health-quick strong small{font-size:11px;font-weight:500}.health-more{margin-top:11px}.health-more summary{font-size:13px;color:var(--blue);cursor:pointer}.health-more p{margin:9px 0 0;font-size:13px;line-height:1.6}@media(max-width:360px){.health-quick{gap:5px}.health-quick strong{font-size:16px}}
+.block-card{margin-bottom:14px}.block-week{font-size:27px;font-weight:800;letter-spacing:-.02em;margin:10px 0 1px}.block-week span{font-size:15px;font-weight:500;color:var(--muted)}.block-track{height:8px;border-radius:20px;background:var(--panel2);overflow:hidden;margin:13px 0 10px}.block-track>div{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .2s}.block-meta{font-size:13px;color:var(--blue)}.block-card #blockReview{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -123,7 +124,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </section>
 <section id="coachView" class="hidden coach-clean">
 <div class="coach-heading"><h2>Coach</h2><p class="small">Your training at a glance.</p></div>
-<div class="grid" id="coachMetrics"></div>
+<div class="card block-card"><div class="row"><h3>Training block</h3><span class="pill" id="blockPhase">12-week plan</span></div><div id="blockOverview"></div><div class="block-track" aria-label="Training block progress"><div id="blockProgress"></div></div><div class="block-meta" id="blockMilestones"></div><p class="small" id="blockReview"></p></div><div class="grid" id="coachMetrics"></div>
 <div class="card coach-feature"><div class="coach-section-title"><h3>Recovery</h3><span class="pill">Apple Health</span></div><div id="healthSummary" class="small"></div></div>
 <details class="coach-fold"><summary><span>Weekly review</span><span class="fold-hint">Consistency & weight trends</span></summary><div class="fold-body"><div class="grid" id="coachExtraMetrics"></div><div id="coachReview"></div></div></details>
 <details class="coach-fold"><summary><span>Exercise progression</span><span class="fold-hint">What to aim for next</span></summary><div class="fold-body"><div class="field"><label for="coachDay">Workout</label><select id="coachDay" style="width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px"><option value="monday">Monday · Upper A</option><option value="wednesday">Wednesday · Lower A</option><option value="friday">Friday · Upper B</option><option value="sunday">Sunday · Upper C</option></select></div><div id="coachSuggestions"></div></div></details>
@@ -287,7 +288,32 @@ function coachCompare(day){
  });
 }
 function coachMetric(label,value,detail){return '<div class="metric"><span class="small">'+coachEsc(label)+'</span><strong style="font-size:22px">'+coachEsc(value)+'</strong><span class="small">'+coachEsc(detail)+'</span></div>'}
+
+function trainingBlock(){
+ const valid=(data.sessions||[]).map(s=>new Date(s.date)).filter(d=>Number.isFinite(d.getTime())).sort((a,b)=>a-b);
+ if(!valid.length)return null;
+ const first=valid[0],start=new Date(first.getFullYear(),first.getMonth(),first.getDate());
+ const today=new Date(),day=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ const elapsed=Math.max(0,Math.round((Date.UTC(day.getFullYear(),day.getMonth(),day.getDate())-Date.UTC(start.getFullYear(),start.getMonth(),start.getDate()))/86400000));
+ const blockIndex=Math.floor(elapsed/84),week=Math.floor((elapsed%84)/7)+1;
+ const blockStart=new Date(start);blockStart.setDate(start.getDate()+blockIndex*84);
+ const nextReview=week<=4?4:week<=8?8:12;
+ const reviewDate=new Date(blockStart);reviewDate.setDate(blockStart.getDate()+nextReview*7-1);
+ return {start,blockStart,blockIndex,week,nextReview,reviewDate};
+}
+function renderTrainingBlock(){
+ const el=document.getElementById("blockOverview");if(!el)return;
+ const b=trainingBlock(),phase=document.getElementById("blockPhase"),progress=document.getElementById("blockProgress"),milestones=document.getElementById("blockMilestones"),review=document.getElementById("blockReview");
+ if(!b){phase.textContent="Not started";el.textContent="Your first completed workout starts Week 1 automatically.";progress.style.width="0%";milestones.textContent="12 weeks · Reviews at Weeks 4, 8 and 12";review.textContent="Your existing workouts will stay unchanged.";return}
+ phase.textContent=b.week===12?"Deload / review":b.week<=4?"Build baseline":b.week<=8?"Progressive overload":"Build & reassess";
+ el.innerHTML='<div class="block-week">Week '+b.week+' <span>of 12</span></div><div class="small">Block '+(b.blockIndex+1)+' · Started '+fmtDate(b.blockStart)+'</div>';
+ progress.style.width=(b.week/12*100).toFixed(1)+"%";
+ milestones.textContent="Next review: Week "+b.nextReview+" · "+fmtDate(b.reviewDate);
+ review.textContent=b.week===12?"Deload week: consider reducing working sets by roughly 40–50%, then review your progress. Your workout plan is not modified automatically.":b.week===4||b.week===8?"Review week: check progression, consistency and recovery. No automatic exercise changes.":"Keep your current workouts and use logged performance to guide weight and rep increases.";
+}
+
 function renderCoach(){
+ renderTrainingBlock();
  renderHealthSummary();
  const metrics=document.getElementById("coachMetrics");if(!metrics)return;
  const sessions=[...(data.sessions||[])].sort((a,b)=>new Date(b.date)-new Date(a.date));
