@@ -23,7 +23,7 @@ main{max-width:760px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:8
 .muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 button{font:inherit;cursor:pointer}.primary{background:var(--accent);color:#092014;border:0;border-radius:11px;padding:12px 15px;font-weight:750}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ghost{background:transparent;color:var(--blue);border:0;padding:8px 0}.danger{color:var(--danger)}
 .workout{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.day{background:var(--panel2);padding:9px;border-radius:10px;font-size:12px;font-weight:800;min-width:48px;text-align:center}.workout-info{flex:1}.workout-info b{display:block}.exercise{border-top:1px solid var(--line);padding:14px 0}.exercise:first-of-type{border-top:0}
-.sethead,.setrow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 96px;gap:7px;align-items:center}.sethead{font-size:11px;color:var(--muted);padding:8px 0}.setrow{margin:6px 0}
+.sethead,.setrow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 104px;gap:7px;align-items:center}.sethead{font-size:11px;color:var(--muted);padding:8px 0}.setrow{margin:6px 0}
 input{min-width:0;width:100%;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}
 input[type=number]{text-align:center;padding:10px 4px}.remove{border:0;background:transparent;color:var(--danger);font-size:20px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
@@ -59,6 +59,7 @@ button{line-height:1.3}
 .exercise{padding:17px 0}
 .sethead{font-size:12px}
 .setrow{gap:8px}
+.set-actions{display:flex;align-items:center;justify-content:space-between;gap:2px}.set-actions button{min-height:44px;min-width:28px;padding:4px}.set-actions .copy-set{font-size:12px;font-weight:700;color:var(--blue);min-width:40px;padding:4px 2px;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}.set-actions .copy-set:disabled{opacity:.35;cursor:default}.set-actions .copy-set.first{visibility:hidden}
 nav.bottom button{font-size:13px;min-height:42px;padding:8px 6px}
 #coachReview,#healthSummary,#coachSuggestions,#coachComparison,#freeReviewOutput{line-height:1.65}
 #healthSummary{font-size:14px}
@@ -68,7 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  h1{font-size:24px}
  .pill{font-size:11px}
  .card{padding:15px}
- .sethead,.setrow{grid-template-columns:23px minmax(0,1fr) minmax(0,1fr) 88px;gap:5px}
+ .sethead,.setrow{grid-template-columns:23px minmax(0,1fr) minmax(0,1fr) 104px;gap:5px}
 }
 
 /* Coach: show the essentials first; detailed analysis is available on demand. */
@@ -115,7 +116,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section id="logView" class="hidden">
 <div class="row" style="margin-bottom:12px"><div><h2 id="workoutTitle">Upper A</h2><div class="small" id="workoutSubtitle">Chest & Back</div></div><span class="pill" id="sessionStatus">Not started</span></div>
 <div class="card"><div class="row"><div><div class="small">Previous session</div><b id="previousSummary">No previous log yet</b></div><button class="secondary" id="copyPrevious">Use previous</button></div></div>
-<div class="card"><h3>Voice set entry</h3><p class="small">Tap a microphone beside a set, then say “135 pounds, 8 reps”. Review the values before applying. Requires microphone permission and browser speech recognition.</p><div id="voiceStatus" class="small" role="status" aria-live="polite">You can always type or use the iPhone keyboard microphone.</div><div id="voiceFallback" class="field hidden"><label>Speech not available? Dictate into this text field using your keyboard microphone</label><input id="voiceTranscript" placeholder="135 pounds 8 reps"><button class="secondary" id="voiceParseText" style="margin-top:8px">Review dictated set</button></div><div id="voiceReview" class="hidden"><p id="voiceHeard" class="small"></p><p id="voiceParsed"></p><div class="actions"><button class="primary" id="voiceApply">Apply to set</button><button class="secondary" id="voiceCancel">Cancel</button></div></div></div><div class="card"><div class="row"><h3>Rest timer</h3><strong id="restClock" role="timer">02:00</strong></div><p class="small">Tap ✓ after entering a set to start your rest timer.</p><div class="field"><label>Rest duration</label><select id="restDuration" style="width:100%;padding:10px;background:#0e1726;color:white"><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="240">4 minutes</option></select></div><div class="actions"><button class="secondary" id="restStart">Start / restart</button><button class="secondary" id="restStop">Stop</button></div><p class="small" id="restStatus" role="status">Timer ready. Keep the app open for the alert.</p></div><div id="exerciseList" class="card"></div>
+<div class="card"><div class="row"><h3>Rest timer</h3><strong id="restClock" role="timer">02:00</strong></div><p class="small">Tap ✓ to start your rest timer. Tap Copy on the next set to reuse the weight and reps.</p><div class="field"><label>Rest duration</label><select id="restDuration" style="width:100%;padding:10px;background:#0e1726;color:white"><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="240">4 minutes</option></select></div><div class="actions"><button class="secondary" id="restStart">Start / restart</button><button class="secondary" id="restStop">Stop</button></div><p class="small" id="restStatus" role="status">Timer ready. Keep the app open for the alert.</p></div><div id="exerciseList" class="card"></div>
 <div class="field"><label>Workout notes</label><input id="workoutNotes" placeholder="Energy, technique, anything to adjust…"></div>
 <div class="actions"><button class="secondary" id="saveDraft">Save draft</button><button class="primary" id="finishWorkout">Finish workout</button></div>
 </section>
@@ -180,10 +181,10 @@ document.getElementById("previousSummary").textContent=prev?fmtDate(prev.date)+"
 document.getElementById("sessionStatus").textContent=draft[selectedDay]?"Draft saved":"Ready";
 if(!draft[selectedDay])draft[selectedDay]=emptyDraft(selectedDay);
 let ex=draft[selectedDay];
-document.getElementById("exerciseList").innerHTML=ex.map((e,i)=>`<div class="exercise"><div class="row"><div><h3>${i+1}. ${e.name}</h3><span class="small">Target: ${p.exercises[i][2]}</span><div class="small">${coachEsc(smartExerciseSummary(selectedDay,e.name))}</div></div><button class="ghost" data-add="${i}">+ Set</button></div><div class="sethead"><span>SET</span><span>WEIGHT (LB)</span><span>REPS / SEC</span><span>ACTIONS</span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="small">${j+1}</span><input type="number" inputmode="decimal" step=".5" placeholder="lb" value="${s.weight}" data-ex="${i}" data-set="${j}" data-field="weight"><input type="number" inputmode="numeric" placeholder="reps" value="${s.reps}" data-ex="${i}" data-set="${j}" data-field="reps"><span style="display:flex;align-items:center;justify-content:space-around"><button class="ghost" data-done="${i},${j}" aria-label="Complete set ${j+1} and start rest" title="Done" style="padding:3px;color:var(--accent)">✓</button><button class="ghost" data-voice="${i},${j}" aria-label="Speak set ${j+1} for ${e.name}" title="Speak weight and reps" style="padding:5px">🎙</button><button class="remove" data-remove="${i},${j}" aria-label="Remove set">×</button></span></div><div class="small">${coachEsc(smartSetHint(selectedDay,e.name,j))}</div>`).join("")}</div>`).join("");
-document.getElementById("exerciseList").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{let e=+inp.dataset.ex,s=+inp.dataset.set;ex[e].sets[s][inp.dataset.field]=inp.value});
+document.getElementById("exerciseList").innerHTML=ex.map((e,i)=>`<div class="exercise"><div class="row"><div><h3>${i+1}. ${e.name}</h3><span class="small">Target: ${p.exercises[i][2]}</span><div class="small">${coachEsc(smartExerciseSummary(selectedDay,e.name))}</div></div><button class="ghost" data-add="${i}">+ Set</button></div><div class="sethead"><span>SET</span><span>WEIGHT (LB)</span><span>REPS / SEC</span><span>ACTIONS</span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="small">${j+1}</span><input type="number" inputmode="decimal" step=".5" placeholder="lb" value="${s.weight}" data-ex="${i}" data-set="${j}" data-field="weight"><input type="number" inputmode="numeric" placeholder="reps" value="${s.reps}" data-ex="${i}" data-set="${j}" data-field="reps"><span class="set-actions"><button class="ghost" data-done="${i},${j}" aria-label="Complete set ${j+1} and start rest" title="Done" style="padding:3px;color:var(--accent)">✓</button><button type="button" class="copy-set${j===0?" first":""}" data-copy-set="${i},${j}" aria-label="Copy weight and reps from set ${j} into set ${j+1}" title="Copy preceding set" ${canCopySet(e.sets,j)?"":"disabled"}>Copy</button><button class="remove" data-remove="${i},${j}" aria-label="Remove set">×</button></span></div><div class="small">${coachEsc(smartSetHint(selectedDay,e.name,j))}</div>`).join("")}</div>`).join("");
+document.getElementById("exerciseList").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{let e=+inp.dataset.ex,s=+inp.dataset.set;ex[e].sets[s][inp.dataset.field]=inp.value;updateCopyButtons(e)});
 document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>completeSmartSet(...b.dataset.done.split(",").map(Number)));
-document.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>startVoiceSet(...b.dataset.voice.split(",").map(Number)));
+document.querySelectorAll("[data-copy-set]").forEach(b=>b.onclick=()=>copyPrecedingSet(...b.dataset.copySet.split(",").map(Number)));
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{let i=+b.dataset.add;ex[i].sets.push({weight:"",reps:""});renderWorkout()});
 document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{let [i,j]=b.dataset.remove.split(",").map(Number);if(ex[i].sets.length>1)ex[i].sets.splice(j,1);renderWorkout()});
 }
@@ -458,51 +459,27 @@ document.getElementById("generateFreeReview").onclick=()=>{
  document.getElementById("freeReviewOutput").textContent=generateFreeReport();
  document.getElementById("freeReviewStatus").textContent="Report generated from your current local training history.";
 };
-let voiceTarget=null,voiceCandidate=null,voiceRecognizer=null;
-const voiceStatus=document.getElementById("voiceStatus"),voiceReview=document.getElementById("voiceReview");
-const SpeechEngine=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SpeechEngine){document.getElementById("voiceFallback").classList.remove("hidden");voiceStatus.textContent="This browser does not offer in-app speech recognition. Use your keyboard microphone in the field below."}
-function parseVoiceSet(raw){
- let s=String(raw||"").toLowerCase().replace(/,/g," ").replace(/\b(one|won)\b/g,"1").replace(/\btwo\b/g,"2").replace(/\bthree\b/g,"3").replace(/\bfour\b/g,"4").replace(/\bfive\b/g,"5").replace(/\bsix\b/g,"6").replace(/\bseven\b/g,"7").replace(/\beight\b/g,"8").replace(/\bnine\b/g,"9").replace(/\bten\b/g,"10");
- const weight=s.match(/(\d+(?:\.\d+)?)\s*(?:pounds?|lbs?|lb)\b/),reps=s.match(/(\d+)\s*(?:reps?|repetitions?)\b/);
- const nums=[...s.matchAll(/\b\d+(?:\.\d+)?\b/g)].map(m=>Number(m[0]));
- const w=weight?Number(weight[1]):nums[0],r=reps?Number(reps[1]):nums[1];
- if(!Number.isFinite(w)||!Number.isInteger(r)||w<0||w>2000||r<1||r>200)return null;
- return {weight:String(w),reps:String(r)};
+function canCopySet(sets,j){
+ const previous=sets?.[j-1];
+ return j>0&&!!sets?.[j]&&!!previous&&previous.weight!=null&&String(previous.weight).trim()!==""&&previous.reps!=null&&String(previous.reps).trim()!=="";
 }
-function reviewVoiceText(transcript){
- const parsed=parseVoiceSet(transcript);
- if(!parsed){voiceStatus.textContent="Couldn't identify weight and reps. Try “135 pounds, 8 reps”.";voiceReview.classList.add("hidden");return}
- voiceCandidate=parsed;
- document.getElementById("voiceHeard").textContent="Heard: "+transcript;
- document.getElementById("voiceParsed").textContent=parsed.weight+" lb × "+parsed.reps+" reps — apply to selected set?";
- voiceReview.classList.remove("hidden");voiceStatus.textContent="Review before saving.";
+function updateCopyButtons(i){
+ const sets=draft[selectedDay]?.[i]?.sets;
+ document.querySelectorAll("[data-copy-set]").forEach(b=>{
+  const [exercise,j]=b.dataset.copySet.split(",").map(Number);
+  if(exercise===i)b.disabled=!canCopySet(sets,j);
+ });
 }
-function startVoiceSet(i,j){
- voiceTarget={day:selectedDay,i,j};voiceCandidate=null;voiceReview.classList.add("hidden");
- if(!SpeechEngine){document.getElementById("voiceFallback").classList.remove("hidden");document.getElementById("voiceTranscript").focus();voiceStatus.textContent="Set "+(j+1)+" selected. Dictate in the field below.";return}
- try{
-  if(voiceRecognizer)voiceRecognizer.abort();
-  const rec=new SpeechEngine();voiceRecognizer=rec;rec.lang="en-US";rec.continuous=false;rec.interimResults=false;
-  rec.onresult=e=>{if(voiceRecognizer!==rec)return;reviewVoiceText(e.results[0][0].transcript)};
-  rec.onerror=e=>{if(voiceRecognizer!==rec)return;voiceStatus.textContent="Microphone unavailable ("+e.error+"). Try the keyboard microphone below.";document.getElementById("voiceFallback").classList.remove("hidden")};
-  rec.onend=()=>{if(voiceRecognizer===rec)voiceRecognizer=null};
-  voiceStatus.textContent="Listening for set "+(j+1)+" of "+draft[selectedDay][i].name+"…";
-  rec.start();
- }catch(e){voiceStatus.textContent="Speech recognition couldn't start. Use keyboard dictation below.";document.getElementById("voiceFallback").classList.remove("hidden")}
+function copyPrecedingSet(i,j){
+ const sets=draft[selectedDay]?.[i]?.sets;
+ if(!canCopySet(sets,j))return;
+ const {weight,reps}=sets[j-1];
+ sets[j].weight=weight;
+ sets[j].reps=reps;
+ document.querySelectorAll(`input[data-ex="${i}"][data-set="${j}"]`).forEach(input=>{input.value=sets[j][input.dataset.field]});
+ persistDraft();
+ updateCopyButtons(i);
 }
-document.getElementById("voiceParseText").onclick=()=>{if(!voiceTarget){voiceStatus.textContent="First select the microphone next to the set you want to fill.";return}reviewVoiceText(document.getElementById("voiceTranscript").value)};
-document.getElementById("voiceCancel").onclick=()=>{voiceReview.classList.add("hidden");voiceCandidate=null;voiceStatus.textContent="Entry cancelled."};
-document.getElementById("voiceApply").onclick=()=>{
- if(!voiceTarget||!voiceCandidate)return;
- const {day,i,j}=voiceTarget;
- if(!draft[day]?.[i]?.sets?.[j]){voiceStatus.textContent="That set changed. Please select it again.";return}
- draft[day][i].sets[j]={...draft[day][i].sets[j],...voiceCandidate};
- persistDraft();voiceReview.classList.add("hidden");voiceCandidate=null;
- voiceStatus.textContent="Set updated and draft saved locally.";
- if(selectedDay===day)renderWorkout();
-};
-
 
 function smartPreviousExercise(day,name){return coachSessions(day).map(s=>(s.exercises||[]).find(e=>e.name===name)).find(Boolean)}
 function smartExerciseSummary(day,name){
