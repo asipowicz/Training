@@ -16,7 +16,7 @@ alter table training_private.health_daily enable row level security;
 revoke all on training_private.health_devices, training_private.health_daily from public, anon, authenticated;
 
 -- Only signed-in owners can pair, revoke, erase or read their own records.
-create or replace function public.training_health(action text)
+create or replace function training_private.training_health(action text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); secret text; readings jsonb;
 begin
@@ -41,11 +41,11 @@ begin
  end case;
  return jsonb_build_object('paired',exists(select 1 from training_private.health_devices where owner_id=uid),'days',readings);
 end $$;
-revoke all on function public.training_health(text) from public,anon,authenticated;
-grant execute on function public.training_health(text) to authenticated;
+revoke all on function training_private.training_health(text) from public,anon,authenticated;
+grant execute on function training_private.training_health(text) to authenticated;
 
 -- A device can only write its owner's readings for today's date in Buffalo.
-create or replace function public.training_health_import(device_key text, readings text)
+create or replace function training_private.training_health_import(device_key text, readings text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid; v text[]; h numeric; r numeric; m numeric;
  d date := (now() at time zone 'America/New_York')::date;
@@ -65,7 +65,21 @@ begin
  minutes=excluded.minutes,received=excluded.received;
  return jsonb_build_object('saved',true,'day',d);
 end $$;
+revoke all on function training_private.training_health_import(text,text) from public,anon,authenticated;
+grant execute on function training_private.training_health_import(text,text) to anon;
+-- Only invoker wrappers are exposed to the Data API.
+grant usage on schema training_private to authenticated,anon;
+create or replace function public.training_health(action text)
+returns jsonb language sql security invoker set search_path = '' as $$
+ select training_private.training_health($1)
+$$;
+create or replace function public.training_health_import(device_key text,readings text)
+returns jsonb language sql security invoker set search_path = '' as $$
+ select training_private.training_health_import($1,$2)
+$$;
+revoke all on function public.training_health(text) from public,anon,authenticated;
 revoke all on function public.training_health_import(text,text) from public,anon,authenticated;
+grant execute on function public.training_health(text) to authenticated;
 grant execute on function public.training_health_import(text,text) to anon;
 notify pgrst,'reload schema';
 commit;
