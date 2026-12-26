@@ -113,7 +113,7 @@ button:active:not(:disabled){opacity:.78}
 <section id="coachView" class="hidden coach-clean">
 <h2>Coach</h2>
 <div class="card block-card"><div class="row"><h3>Training block</h3><span class="status" id="blockPhase"></span></div><div id="blockOverview"></div><div class="block-track" role="progressbar" aria-label="Training block progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div id="blockProgress"></div></div><div class="block-meta" id="blockMilestones"></div><p class="small" id="blockReview"></p></div><div class="grid coach-metrics" id="coachMetrics"></div>
-<div class="card coach-feature"><div class="coach-section-title"><h3>Recovery</h3><span class="small">Apple Health</span></div><div id="healthSummary" class="small"></div></div>
+<div class="card coach-feature"><div class="coach-section-title"><h3>Recovery</h3><span class="small">Apple Health</span></div><div id="healthSummary" class="small"></div><div class="row hidden" id="healthTools"><span class="status" role="status" id="phoneStatus"></span><button class="ghost" style="flex-shrink:0" id="phoneSync">Sync now</button></div></div>
 <details class="coach-fold"><summary><span>Program review</span></summary><div class="fold-body"><p class="small" id="programReviewIntro"></p><div class="field"><label for="programReviewDay">Workout</label><select id="programReviewDay"><option value="monday">Monday – Upper A</option><option value="wednesday">Wednesday – Lower A</option><option value="friday">Friday – Upper B</option><option value="sunday">Sunday – Upper C</option></select></div><div id="programReviewList"></div><div class="actions"><button class="secondary" id="programResetDay">Restore original workout</button></div><p class="small" id="programReviewStatus" role="status" aria-live="polite"></p></div></details>
 <details class="coach-fold"><summary><span>Weekly review</span></summary><div class="fold-body"><div class="grid" id="coachExtraMetrics"></div><div id="coachReview"></div></div></details>
 <details class="coach-fold"><summary><span>Exercise progression</span></summary><div class="fold-body"><div class="field"><label for="coachDay">Workout</label><select id="coachDay" ><option value="monday">Monday – Upper A</option><option value="wednesday">Wednesday – Lower A</option><option value="friday">Friday – Upper B</option><option value="sunday">Sunday – Upper C</option></select></div><div id="coachSuggestions"></div></div></details>
@@ -123,10 +123,28 @@ button:active:not(:disabled){opacity:.78}
 </section>
 <section id="settingsView" class="hidden">
 <h2>Settings</h2><div class="settings-layout">
-<div class="card settings-group"><h3>Apple Health</h3><p class="small">Run your iPhone Shortcut or paste its output.</p><div class="field"><label for="healthImport">HRV (ms), resting HR (bpm), sleep (min)</label><input id="healthImport" placeholder="58 | 52 | 462"></div><div id="healthPreview" class="small hidden"></div><div class="actions"><button class="primary" id="importHealth">Import readings</button><button class="secondary" id="cancelHealthImport">Cancel</button></div><p class="status" id="healthImportStatus" role="status"></p><details class="health-more"><summary>Health data privacy</summary><p class="small">Only import readings you want stored on this device and synced to your account when signed in.</p></details></div>
+<div class="card settings-group"><h3>Apple Health</h3><details id="pairPanel" class="health-more"><summary>Automatic sync</summary>
+<p id="pairStatus" class="small" role="status">Sign in to connect your Shortcut.</p>
+<div id="pairActions" class="hidden">
+<p class="small">Your Shortcut sends HRV, resting heart rate and sleep to your account. Each run replaces that day’s automatic readings (Eastern time).</p>
+<button class="secondary" id="pairPhone">Create Shortcut key</button>
+<button class="ghost danger hidden" id="revokePhone">Disconnect</button>
+<button class="ghost danger hidden" id="eraseHealth">Erase automatic readings</button>
+<div id="phoneSetup" class="hidden">
+<p class="small">Keep your key private. Copy it into Shortcuts now. Closing setup hides it.</p>
+<label for="phoneKey">Device key</label><input readonly type="password" autocomplete="off" id="phoneKey">
+<button id="copyKey" class="ghost">Copy key</button>
+<p>Replace Open URLs with Get Contents of URL. Choose POST.</p>
+<label for="phoneUrl">URL</label><input readonly id="phoneUrl">
+<label for="phoneApi">Header named apikey</label><input readonly id="phoneApi">
+<p>Set Request Body to JSON. Add two Text fields.</p>
+<p><b>device_key</b> — paste your device key.<br><b>readings</b> — select the existing Text result, such as 58 | 52 | 462.</p>
+<p>Run once, then check Coach. In Shortcuts, create a daily 7 AM automation to run this shortcut immediately.</p>
+<button class="secondary" id="closeSetup">Done</button></div></div></details>
+<p class="small">Or paste readings manually.</p><div class="field"><label for="healthImport">HRV (ms), resting HR (bpm), sleep (min)</label><input id="healthImport" placeholder="58 | 52 | 462"></div><div id="healthPreview" class="small hidden"></div><div class="actions"><button class="primary" id="importHealth">Import readings</button><button class="secondary" id="cancelHealthImport">Cancel</button></div><p class="status" id="healthImportStatus" role="status"></p><details class="health-more"><summary>Health data privacy</summary><p class="small">Only import readings you want stored on this device and synced to your account when signed in.</p></details></div>
 <div class="card settings-group"><h3>Account</h3><p class="status" id="cloudStatus" role="status" aria-live="polite">Checking account…</p><div id="cloudSignedOut" class="hidden"><div class="field"><label for="cloudEmail">Email</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Password</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><div class="actions"><button class="secondary" id="cloudSignIn">Sign in</button><button class="secondary" id="cloudSignUp">Create account</button></div></div><div id="cloudSignedIn" class="hidden"><p class="small" id="accountEmail"></p><div class="actions"><button class="secondary" id="cloudSyncNow">Sync now</button><button class="ghost" id="cloudSignOut">Sign out</button></div></div></div>
 <div class="card settings-group"><h3>Backups</h3><p class="small">Export a backup before changing devices or clearing browser data.</p><div class="actions"><button class="secondary" id="exportData">Export backup</button><button class="secondary" id="importButton">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
-<div class="card settings-group"><h3>Privacy & data</h3><p class="small">Logs are available offline. When signed in, completed workouts, check-ins and imported readings sync to your account.</p><button class="ghost danger" id="clearData">Delete all app data</button></div>
+<div class="card settings-group"><h3>Privacy & data</h3><p class="small">Logs are available offline. When signed in, completed workouts, check-ins and imported readings sync to your account.</p><button class="ghost danger" id="clearData">Clear training data</button></div>
 <div class="settings-group"><details class="coach-fold"><summary>Training guidelines</summary><div class="fold-body small"><p>Monday: Upper A<br>Wednesday: Lower A<br>Friday: Upper B<br>Sunday: Upper C<br>Tuesday: rest</p><p>Most working sets: 1–3 reps in reserve. Increase load when all sets reach the top of the rep range with good form.</p></div></details></div></div>
 </section>
 </main>
@@ -156,7 +174,7 @@ function latestSession(day){return data.sessions.filter(s=>s.day===day).sort((a,
 const VIEW_IDS=["homeView","logView","historyView","coachView","settingsView"];
 function setWorkoutDay(day){if(DAYS.includes(day)){selectedDay=day;document.querySelectorAll(".tab").forEach(b=>{const active=b.dataset.day===day;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}}
 function writeViewURL(id){const u=new URL(location.href);u.searchParams.set("view",id.replace("View",""));u.searchParams.set("day",selectedDay);u.searchParams.set("coachDay",document.getElementById("coachDay").value);u.searchParams.set("reviewDay",document.getElementById("programReviewDay").value);history.replaceState(null,"",u)}
-function switchView(id,write=true){if(!VIEW_IDS.includes(id))id="homeView";document.querySelectorAll("main section").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("nav.bottom button").forEach(b=>{const active=b.dataset.view===id;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.getElementById("workoutTabs").classList.toggle("hidden",id!=="logView");if(id==="homeView")renderHome();if(id==="historyView")renderHistory();if(id==="coachView")renderCoach();if(id==="logView")renderWorkout();if(write)writeViewURL(id);window.scrollTo(0,0)}
+function switchView(id,write=true){if(!VIEW_IDS.includes(id))id="homeView";document.querySelectorAll("main section").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("nav.bottom button").forEach(b=>{const active=b.dataset.view===id;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.getElementById("workoutTabs").classList.toggle("hidden",id!=="logView");if(id==="homeView")renderHome();if(id==="historyView")renderHistory();if(id==="coachView"){renderCoach();syncPhone()}if(id!=="settingsView")hideKey();if(id==="logView")renderWorkout();if(write)writeViewURL(id);window.scrollTo(0,0)}
 document.querySelectorAll("nav.bottom button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{setWorkoutDay(b.dataset.day);switchView("logView")});
 function renderHome(){
@@ -195,16 +213,16 @@ function renderHistory(){
  h.querySelectorAll("[data-delete-session]").forEach(b=>b.onclick=()=>{if(confirm("Delete this workout?")){data.sessions=data.sessions.filter(s=>s.id!==+b.dataset.deleteSession);persist();renderHistory()}});
  const c=document.getElementById("checkinList");c.innerHTML=data.checkins.length?data.checkins.map(x=>`<div class="history-item"><div class="row"><b>${coachEsc(x.weight)} lb</b><span class="small">${fmtDate(x.date)}</span></div>${[x.waist?x.waist+" in waist":"",x.calories?x.calories+" kcal":"",x.protein?x.protein+" g protein":""].filter(Boolean).map(v=>`<div class="small">${coachEsc(v)}</div>`).join("")}${x.notes?`<p class="small">${coachEsc(x.notes)}</p>`:""}</div>`).join(""):'<div class="empty">No check-ins yet.</div>';
 }
-document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-training-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify({...data,healthDays:recoveryDays()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-training-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importButton").onclick=()=>document.getElementById("importFile").click();
 document.getElementById("importFile").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.checkins))throw Error();if(confirm("Replace current app data with this backup?")){data=obj;persist();renderHome();alert("Backup imported.")}}catch(err){alert("That backup file could not be read.")}e.target.value=""};
-document.getElementById("clearData").onclick=()=>{if(confirm("Permanently delete all workout and check-in data from this browser?")){data={sessions:[],checkins:[]};draft={};persist();localStorage.removeItem(key+".draft");renderHome();alert("App data deleted.")}};
+document.getElementById("clearData").onclick=()=>{if(confirm("Clear training data? Automatic readings remain on your account. To erase those, use Apple Health → Automatic sync.")){data={sessions:[],checkins:[]};draft={};persist();localStorage.removeItem(key+".draft");renderHome();alert("App data deleted.")}};
 try{draft=JSON.parse(localStorage.getItem(key+".draft")||"{}")}catch(e){draft={}}
 
 let cloudClient=null,cloudTimer=null,cloudBusy=false,cloudLoaded=false;
 window.cloudUser=null;
 function cloudStatus(s){const el=document.getElementById("cloudStatus");if(el)el.textContent=s}
-function renderAccount(){const user=window.cloudUser;document.getElementById("cloudSignedIn").classList.toggle("hidden",!user);document.getElementById("cloudSignedOut").classList.toggle("hidden",!!user||!cloudClient);document.getElementById("accountEmail").textContent=user?.email||""}
+function renderAccount(){phoneAccount();const user=window.cloudUser;document.getElementById("cloudSignedIn").classList.toggle("hidden",!user);document.getElementById("cloudSignedOut").classList.toggle("hidden",!!user||!cloudClient);document.getElementById("accountEmail").textContent=user?.email||""}
 function mergeRecords(a,b,k){const m=new Map();[...(b||[]),...(a||[])].forEach(x=>{if(x&&x[k]!=null)m.set(String(x[k]),x)});return [...m.values()].sort((x,y)=>String(y.date||"").localeCompare(String(x.date||"")))}
 function mergeProgramOverrides(local,remote){
  const merged=JSON.parse(JSON.stringify(remote||{}));
@@ -228,7 +246,7 @@ async function pushCloud(){
 function scheduleCloudSync(){clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,1200)}
 async function loadCloud(){
  if(!cloudClient||!window.cloudUser)return;
- cloudLoaded=false;cloudStatus("Loading account data…");
+ syncPhone();cloudLoaded=false;cloudStatus("Loading account data…");
  try{
   const {data:row,error}=await cloudClient.from("user_training_data").select("data").eq("user_id",window.cloudUser.id).maybeSingle();
   if(error)throw error;
@@ -501,10 +519,94 @@ document.getElementById("restDuration").onchange=()=>{if(!restEndsAt)showRest()}
 function completeSmartSet(i,j){const s=draft[selectedDay]?.[i]?.sets?.[j];if(!s||s.weight===""||s.reps===""){restStatus.textContent="Enter weight and reps before marking this set done.";document.querySelector(`input[data-ex="${i}"][data-set="${j}"][data-field="${s?.weight===""?"weight":"reps"}"]`)?.focus();return}persistDraft();startRest();restStatus.textContent="Set "+(j+1)+" complete. Resting…"}
 
 
+const phoneEl=id=>document.getElementById(id);
+let phoneOwner=null, automaticDays=[], paired=false, phoneJob=null;
+function recoveryDays(){
+ const byDay=new Map();
+ for(const x of [...automaticDays,...(data.healthDays||[])]){
+  const old=byDay.get(x.day);
+  if(!old||(Date.parse(x.importedAt)||0)>=(Date.parse(old.importedAt)||0))byDay.set(x.day,x);
+ }
+ return [...byDay.values()].sort((a,b)=>b.day.localeCompare(a.day));
+}
+function hideKey(){
+ phoneEl("phoneKey").value="";
+ phoneEl("phoneSetup").classList.add("hidden");
+}
+function phoneAccount(){
+ const owner=window.cloudUser?.id||null;
+ if(owner===phoneOwner)return;
+ phoneOwner=owner;phoneJob=null;automaticDays=[];paired=false;hideKey();
+ phoneEl("pairActions").classList.add("hidden");
+ phoneEl("healthTools").classList.toggle("hidden",!owner);
+ phoneEl("phoneSync").disabled=false;
+ phoneEl("pairStatus").textContent=owner?"Checking connection…":"Sign in to connect your Shortcut.";
+ phoneEl("phoneStatus").textContent="";
+ renderHealthSummary();
+}
+async function syncPhone(action="read"){
+ const owner=phoneOwner;
+ if(!owner||phoneJob||owner!==window.cloudUser?.id)return;
+ if(action==="pair"&&paired&&!confirm("Replace the current key? Your existing Shortcut will stop working until updated."))return;
+ if(action==="revoke"&&!confirm("Stop future uploads from this Shortcut? Existing readings will stay."))return;
+ if(action==="erase"&&!confirm("Disconnect the Shortcut and permanently erase all automatic readings from this account? Exported backups and manual readings will stay."))return;
+ const job=phoneJob={};
+ const status=phoneEl("phoneStatus"), message=phoneEl("pairStatus");
+ const buttons=["pairPhone","revokePhone","eraseHealth","phoneSync"].map(phoneEl);
+ buttons.forEach(b=>b.disabled=true);
+ status.textContent="Checking readings…";
+ try{
+  const result=await cloudClient.rpc("training_health",{action});
+  if(phoneJob!==job||window.cloudUser?.id!==owner)return;
+  if(result.error)throw result.error;
+  const response=result.data;
+  if(action==="pair"){
+   if(!/^[a-f0-9]{64}$/.test(response.token))throw Error();
+   paired=true;
+   if(phoneEl("pairPanel").open&&!phoneEl("settingsView").classList.contains("hidden")){
+    phoneEl("phoneUrl").value=window.MY_TRAINING_SUPABASE.url+"/rest/v1/rpc/training_health_import";
+    phoneEl("phoneApi").value=window.MY_TRAINING_SUPABASE.publishableKey;
+    phoneEl("phoneKey").value=response.token;
+    phoneEl("phoneSetup").classList.remove("hidden");
+   }
+  }else{
+   paired=response.paired;
+   if(!paired)hideKey();
+   if(action==="read")automaticDays=response.days;
+   if(action==="erase")automaticDays=[];
+  }
+  phoneEl("pairActions").classList.remove("hidden");
+  phoneEl("pairPhone").textContent=paired?"Replace Shortcut key":"Create Shortcut key";
+  phoneEl("revokePhone").classList.toggle("hidden",!paired);
+  phoneEl("eraseHealth").classList.toggle("hidden",!automaticDays.length);
+  message.textContent=paired?"Shortcut key active.":"No active Shortcut key.";
+  const latest=automaticDays.reduce((last,d)=>Math.max(last,Date.parse(d.importedAt)||0),0);
+  status.textContent=latest?"Last upload "+new Date(latest).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):paired?"Waiting for first upload.":"Connect in Settings.";
+  renderHealthSummary();
+ }catch(error){
+  if(phoneJob!==job)return;
+  message.textContent=error?.code==="PGRST202"?"Automatic sync needs the one-time database setup.":"Could not sync. Check your connection and try again.";
+  status.textContent=message.textContent;
+ }finally{
+  if(phoneJob===job){phoneJob=null;buttons.forEach(b=>b.disabled=false)}
+ }
+}
+phoneEl("phoneSync").onclick=()=>syncPhone();
+phoneEl("pairPhone").onclick=()=>syncPhone("pair");
+phoneEl("revokePhone").onclick=()=>syncPhone("revoke");
+phoneEl("eraseHealth").onclick=()=>syncPhone("erase");
+phoneEl("closeSetup").onclick=hideKey;
+phoneEl("pairPanel").ontoggle=()=>{if(!phoneEl("pairPanel").open)hideKey()};
+phoneEl("copyKey").onclick=async()=>{
+ try{await navigator.clipboard.writeText(phoneEl("phoneKey").value);phoneEl("pairStatus").textContent="Key copied. Paste it into your private Shortcut."}
+ catch{phoneEl("phoneKey").select();phoneEl("pairStatus").textContent="Select Copy to copy your key."}
+};
+document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)syncPhone()});
+
 function healthDayKey(d=new Date()){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
 function parseHealthImport(s){
  const parts=String(s||"").trim().split(/\s*[|,;\t]\s*/);
- if(parts.length!==3)return null;
+ if(parts.length!==3||parts.some(x=>!x.trim()))return null;
  const [hrv,rhr,sleepMinutes]=parts.map(Number);
  if(![hrv,rhr,sleepMinutes].every(Number.isFinite)||hrv<=0||hrv>500||rhr<25||rhr>200||sleepMinutes<0||sleepMinutes>1440)return null;
  return {hrv:Math.round(hrv*10)/10,restingHeartRate:Math.round(rhr),sleepMinutes:Math.round(sleepMinutes)};
@@ -538,7 +640,7 @@ document.getElementById("today").textContent=new Date().toLocaleDateString(undef
 const initialURL=new URL(location.href);setWorkoutDay(initialURL.searchParams.get("day"));for(const [id,param] of [["coachDay","coachDay"],["programReviewDay","reviewDay"]]){const day=initialURL.searchParams.get(param);if(DAYS.includes(day))document.getElementById(id).value=day}switchView((initialURL.searchParams.get("view")||"home")+"View",false);receiveHealthShortcut();
 function renderHealthSummary(){
  const el=document.getElementById("healthSummary");if(!el)return;
- const days=[...(data.healthDays||[])].sort((a,b)=>b.day.localeCompare(a.day));
+ const days=recoveryDays();
  if(!days.length){el.textContent="No readings imported. Open Settings to import Apple Health readings.";return}
  const last=days[0],recent=days.slice(0,7),avg=(k)=>recent.reduce((a,x)=>a+Number(x[k]),0)/recent.length;
  const history=days.slice(1,15),baseline=k=>history.length>=5?history.reduce((a,x)=>a+Number(x[k]),0)/history.length:null;
