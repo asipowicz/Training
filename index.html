@@ -42,12 +42,12 @@ nav.bottom button{flex:1;min-width:0;min-height:48px;border:0;border-radius:var(
 .hidden{display:none!important}.status{font-size:13px;color:var(--muted)}.pill{font-size:13px;color:var(--muted)}
 .coach-fold{border-bottom:1px solid var(--line)}.coach-fold summary{font-weight:650}.fold-body{padding:4px 0 14px}.fold-body p{margin:8px 0}.coach-section-title{margin-bottom:12px}.block-week{font-size:26px;font-weight:650;margin-top:8px}.block-week span{font-size:15px;font-weight:400;color:var(--muted)}.block-track{height:6px;background:var(--panel2);border-radius:8px;overflow:hidden;margin:12px 0}.block-track>div{height:100%;background:var(--accent)}.block-meta{font-size:14px;color:var(--muted)}
 .health-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.health-quick strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}.health-quick strong small{font-size:12px;font-weight:400}.health-quick span{font-size:13px}.health-more{margin-top:8px}.health-more summary{color:var(--blue);font-size:14px}
-.rest-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}.rest-toolbar strong{font-variant-numeric:tabular-nums;font-size:22px}.rest-toolbar select{min-width:0}.rest-toolbar button{padding:8px 10px}.rest-toolbar .rest-label{grid-column:1/-1;margin:0}.rest-toolbar .status{grid-column:1/-1;min-height:20px}
+
 .previous-session{margin-bottom:12px}.previous-session button{flex-shrink:0}.workout-heading{margin-bottom:12px}.workout-heading h2{margin:0}.workout-footer{margin-top:12px}.workout-footer .field{margin-top:0}
 .settings-group h3{margin-bottom:10px}.settings-group p{margin:8px 0}.settings-group+.settings-group{margin-top:16px}.settings-group .actions{justify-content:flex-start}.settings-group .actions button{flex:0 1 auto}.settings-group .danger{padding-left:0}
 #healthPreview{padding:8px 0}#freeReviewOutput{white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}.review-item button{margin-top:8px}.coach-metrics{margin-bottom:12px}
 @media(min-width:768px){main,.tabs,.header-inner{padding-inline:24px}.home-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.settings-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.settings-group+.settings-group{margin-top:0}.sethead,.setrow{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 144px;gap:12px}.set-actions{justify-content:space-between}.set-reference{margin-left:52px}}
-@media(max-width:390px){main,.tabs,.header-inner{padding-inline:16px}.card{padding:16px}.rest-toolbar{gap:6px}.rest-toolbar button{padding:7px}.sethead,.setrow{gap:4px}.set-actions button{min-width:36px}}
+@media(max-width:390px){main,.tabs,.header-inner{padding-inline:16px}.card{padding:16px}.sethead,.setrow{gap:4px}.set-actions button{min-width:36px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .header-inner,.coach-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #today{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -66,7 +66,7 @@ nav.bottom button.active{background:#ffffff1c}
 input::placeholder{color:#909ba7;opacity:1}
 input:focus,select:focus{border-color:var(--accent)}
 button:active:not(:disabled){opacity:.78}
-#restClock,.block-week,#blockPhase{color:var(--accent)}
+#block-week,#blockPhase{color:var(--accent)}
 .block-week{font-size:32px;letter-spacing:-.03em;font-weight:550}
 .block-track{height:5px}
 .exercise [data-add]{flex-shrink:0;padding-inline:6px;font-size:14px}
@@ -74,7 +74,7 @@ button:active:not(:disabled){opacity:.78}
 .health-quick>div+div{padding-left:8px;border-left:1px solid var(--line)}
 .health-quick strong{font-size:clamp(16px,4.5vw,21px)}
 @media(min-width:768px){nav.bottom button{flex-direction:row;gap:10px;font-size:14px}main{padding-top:12px}.header-inner{padding-block:16px}}
-@media(max-width:360px){.health-quick{grid-template-columns:1fr}.health-quick>div+div{padding:0;border:0}.health-quick>div{display:flex;align-items:center;justify-content:space-between}.rest-toolbar button{font-size:14px}.sethead{font-size:11px}}
+@media(max-width:360px){.health-quick{grid-template-columns:1fr}.health-quick>div+div{padding:0;border:0}.health-quick>div{display:flex;align-items:center;justify-content:space-between}.sethead{font-size:11px}}
 /* Navigation and grouped controls */
 html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -102,8 +102,7 @@ h3{font-size:18px}
 #planList+p{margin:8px 0 0}
 .tabs{margin:0 auto;padding:4px;width:calc(100% - 32px);max-width:912px;background:var(--panel);border-radius:16px}
 .tab.active{background:#49494e;color:white;border-color:transparent;border-radius:13px}
-#restClock{color:#ffb348}
-#restStart{color:var(--accent)}
+
 .set-actions .complete{position:relative;color:var(--muted);font-size:16px}
 .complete:before{content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;border:1.5px solid currentColor;border-radius:50%}
 .set-actions .checked{background:var(--accent);color:#101500;font-weight:800}
@@ -147,7 +146,7 @@ h3{font-size:18px}
  .summary-grid{gap:10px;padding:12px}
  .ring{width:54px}
  .summary-grid .small{font-size:12px}
- .rest-toolbar select{padding-inline:3px}
+ 
  .card{padding-inline:12px}
  .sethead,.setrow{grid-template-columns:20px 1fr 1fr 124px}
  nav.bottom{inset-inline:4px}
@@ -157,6 +156,31 @@ h3{font-size:18px}
 #ranges button{flex:1;color:var(--muted);background:none;border:none;min-height:40px;font-size:14px;font-weight:600;border-radius:11px}
 #ranges button[aria-pressed=true]{background:#414147;color:white}
 @media(max-width:365px){#trends>.row{display:grid}#series{max-width:100%;width:100%}}
+#restDock{position:fixed;z-index:11;inset:auto 12px calc(74px + max(10px,env(safe-area-inset-bottom)));margin:auto;max-width:460px;border:1px solid #ffffff30;border-radius:28px;padding:6px 10px;background:#252527;box-shadow:0 6px 20px #0006;max-height:calc(100dvh - 110px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow:auto}
+#restBar,#restToggle,.alert-choice,.rest-option{display:flex;align-items:center;gap:8px}
+#restToggle{min-width:0;flex:1;background:none;border:0;color:#ffb348;text-align:left;padding:0 4px;min-height:48px;border-radius:20px}
+#restToggle svg{flex:none}
+#restToggle>span{min-width:0}
+#restClock{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#restSource{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted)}
+#restMore,#restStop{padding-inline:10px}
+#restMore,.rest-option{color:#ffbc5e}
+#restEditor{padding:0 6px}
+#restEditor .row{gap:6px}
+#restName{overflow-wrap:anywhere}
+#restDuration{width:auto;flex:1;max-width:150px;padding-inline:5px}
+#restEditor label{margin:0}
+.alert-choice{min-height:46px;cursor:pointer}
+#restAlerts{width:19px;height:19px;min-height:0;accent-color:var(--accent)}
+#restReady{display:block;text-align:center;color:var(--accent);padding:10px}
+.rest-option{border:0;background:none;font-size:14px;min-height:44px;padding:0 4px;gap:5px;border-radius:10px;white-space:nowrap}
+.exercise-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.exercise .sethead{margin-top:0}
+.sr-rest{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.rest-error{color:var(--danger);font-size:14px}
+html:has(#restDock:not(.hidden)){scroll-padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+body:has(#restDock:not(.hidden)) main{padding-bottom:185px}
+@media(max-width:360px){#restBar{gap:2px}#restToggle svg{width:24px}#restEditor{padding:0}#restStart{padding-inline:8px}}
 </style>
 </head>
 <body>
@@ -182,7 +206,7 @@ h3{font-size:18px}
 <section id="logView" class="hidden">
 <div class="row workout-heading"><div><h2 id="workoutTitle">Upper A</h2><div class="small" id="workoutSubtitle">Chest & Back</div></div><span class="status" id="sessionStatus" role="status"></span></div>
 <div class="row previous-session" id="previousPanel"><div><span class="small">Last workout</span><div id="previousSummary"></div></div><button class="secondary" id="copyPrevious">Copy workout</button></div>
-<div class="card rest-toolbar"><label class="rest-label" for="restDuration">Rest timer</label><strong id="restClock" role="timer">02:00</strong><select id="restDuration" aria-label="Rest duration"><option value="60">1 min</option><option value="90">90 sec</option><option value="120" selected>2 min</option><option value="180">3 min</option><option value="240">4 min</option></select><button class="secondary" id="restStart">Start</button><button class="ghost" id="restStop">Stop</button><div id="restStatus" class="status" role="status">Complete a set with ✓ to start rest.</div></div><div id="exerciseList" class="card"></div>
+<div id="exerciseList" class="card"></div>
 <div class="workout-footer"><div class="field"><label for="workoutNotes">Workout notes</label><input id="workoutNotes" placeholder="Energy, technique, anything to adjust…"></div>
 <div class="actions"><button class="secondary" id="saveDraft">Save draft</button><button class="primary" id="finishWorkout">Finish workout</button></div></div>
 </section>
@@ -231,6 +255,25 @@ h3{font-size:18px}
 <div class="settings-group"><details class="coach-fold"><summary>Training guidelines</summary><div class="fold-body small"><p>Monday: Upper A<br>Wednesday: Lower A<br>Friday: Upper B<br>Sunday: Upper C<br>Tuesday: rest</p><p>Most working sets: 1–3 reps in reserve. Increase load when all sets reach the top of the rep range with good form.</p></div></details></div></div>
 </section>
 </main>
+<aside id="restDock" aria-label="Rest timer" class="hidden">
+ <div id="restEditor" class="hidden">
+  <div class="row"><strong id="restName"></strong><button id="restClose" class="ghost">Done</button></div>
+  <div class="row"><label for="restDuration">Rest per set</label>
+   <select id="restDuration"><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">1 min</option><option value="90">90 sec</option><option value="120" selected>2 min</option><option value="150">2 min 30</option><option value="180">3 min</option><option value="240">4 min</option><option value="300">5 min</option></select>
+   <button class="primary" id="restStart">Start</button></div>
+  <label class="alert-choice"><input type="checkbox" id="restAlerts" checked>Sound and vibration</label>
+ </div>
+ <div id="restBar" class="hidden">
+  <button id="restToggle" aria-controls="restEditor" aria-expanded="false">
+   <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="15" stroke="#ffffff29" stroke-width="4"/><circle id="restRing" cx="18" cy="18" r="15" stroke="currentColor" stroke-width="4" pathLength="100" transform="rotate(-90 18 18)"/></svg>
+   <span><strong id="restClock" role="timer"></strong><span id="restSource"></span></span>
+  </button>
+  <button id="restMore" class="secondary" aria-label="Add 30 seconds">+30s</button>
+  <button id="restStop" class="ghost">Skip</button>
+ </div>
+ <strong id="restReady" class="hidden">✓ Rest complete</strong>
+</aside>
+<div id="restStatus" role="status" class="sr-rest"></div>
 <nav class="bottom" aria-label="Main navigation"><button class="active" data-view="homeView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg>Home</button><button aria-label="Log workout" data-view="logView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 9v6m3-9v12m12-12v12m3-9v6M3 12h18"/></svg>Log</button><button data-view="historyView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>History</button><button data-view="coachView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg>Coach</button><button data-view="settingsView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
 <script>
@@ -257,7 +300,7 @@ function latestSession(day){return data.sessions.filter(s=>s.day===day).sort((a,
 const VIEW_IDS=["homeView","logView","historyView","coachView","settingsView"];
 function setWorkoutDay(day){if(DAYS.includes(day)){selectedDay=day;document.querySelectorAll(".tab").forEach(b=>{const active=b.dataset.day===day;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}}
 function writeViewURL(id){const u=new URL(location.href);u.searchParams.set("view",id.replace("View",""));u.searchParams.set("day",selectedDay);u.searchParams.set("coachDay",document.getElementById("coachDay").value);u.searchParams.set("reviewDay",document.getElementById("programReviewDay").value);history.replaceState(null,"",u)}
-function switchView(id,write=true){if(!VIEW_IDS.includes(id))id="homeView";document.querySelectorAll("main section").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("nav.bottom button").forEach(b=>{const active=b.dataset.view===id;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.getElementById("workoutTabs").classList.toggle("hidden",id!=="logView");if(id==="homeView")renderHome();if(id==="historyView")renderHistory();if(id==="coachView"){renderCoach();syncPhone()}if(id!=="settingsView")hideKey();if(id==="logView")renderWorkout();if(write)writeViewURL(id);window.scrollTo(0,0)}
+function switchView(id,write=true){if(editingRest)editRest("");if(!VIEW_IDS.includes(id))id="homeView";document.querySelectorAll("main section").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("nav.bottom button").forEach(b=>{const active=b.dataset.view===id;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.getElementById("workoutTabs").classList.toggle("hidden",id!=="logView");if(id==="homeView")renderHome();if(id==="historyView")renderHistory();if(id==="coachView"){renderCoach();syncPhone()}if(id!=="settingsView")hideKey();if(id==="logView")renderWorkout();if(write)writeViewURL(id);window.scrollTo(0,0)}
 document.querySelectorAll("nav.bottom button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{setWorkoutDay(b.dataset.day);switchView("logView")});
 function renderHome(){
@@ -278,8 +321,9 @@ document.getElementById("previousPanel").classList.toggle("hidden",!prev);
 document.getElementById("sessionStatus").textContent=draft[selectedDay]?.some(e=>e.sets.some(s=>s.weight!==""||s.reps!==""))?"In progress":"";
 if(!draft[selectedDay])draft[selectedDay]=emptyDraft(selectedDay);
 let ex=draft[selectedDay];
-document.getElementById("exerciseList").innerHTML=ex.map((e,i)=>`<div class="exercise"><div class="row"><div><h3>${coachEsc(e.name)}</h3><span class="small">Target: ${coachEsc(p.exercises.find(x=>x[0]===e.name)?.[2]||"—")}</span></div><button class="ghost" data-add="${i}">Add set</button></div><div class="sethead"><span>Set</span><span>Weight (lb)</span><span>Reps/sec</span><span>Actions</span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="small">${j+1}</span><input type="number" inputmode="decimal" step=".5" aria-label="${coachEsc(e.name)} set ${j+1} weight in pounds" value="${coachEsc(s.weight)}" data-ex="${i}" data-set="${j}" data-field="weight"><input type="number" inputmode="numeric" aria-label="${coachEsc(e.name)} set ${j+1} reps or seconds" value="${coachEsc(s.reps)}" data-ex="${i}" data-set="${j}" data-field="reps"><span class="set-actions"><button class="ghost complete${finishedSets.has(s)?" checked":""}" data-done="${i},${j}" aria-label="${finishedSets.has(s)?"Completed set":"Complete set"} ${j+1} and start rest" title="Complete set and start rest">✓</button><button type="button" class="copy-set${j===0?" first":""}" data-copy-set="${i},${j}" aria-label="Copy weight and reps from set ${j} into set ${j+1}" title="Copy preceding set" ${canCopySet(e.sets,j)?"":"disabled"}>Copy</button><button class="remove" data-remove="${i},${j}" aria-label="Remove set ${j+1}" ${e.sets.length<=1?"disabled":""}>×</button></span></div>${smartSetHint(selectedDay,e.name,j)}`).join("")}</div>`).join("");
-document.getElementById("exerciseList").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{let e=+inp.dataset.ex,s=+inp.dataset.set;ex[e].sets[s][inp.dataset.field]=inp.value;resetCheck(e,s);updateCopyButtons(e)});
+document.getElementById("exerciseList").innerHTML=ex.map((e,i)=>`<div class="exercise"><div class="row"><div><h3>${coachEsc(e.name)}</h3><div class="exercise-meta"><span class="small">Target: ${coachEsc(p.exercises.find(x=>x[0]===e.name)?.[2]||"—")}</span><button class="rest-option" data-rest="${i}" data-name="${coachEsc(e.name)}" aria-controls="restEditor" aria-label="Rest timer for ${coachEsc(e.name)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></svg><span>${restLabel(restSeconds(e.name))}</span></button></div></div><button class="ghost" data-add="${i}">Add set</button></div><div class="sethead"><span>Set</span><span>Weight (lb)</span><span>Reps/sec</span><span>Actions</span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="small">${j+1}</span><input type="number" inputmode="decimal" step=".5" aria-label="${coachEsc(e.name)} set ${j+1} weight in pounds" value="${coachEsc(s.weight)}" data-ex="${i}" data-set="${j}" data-field="weight"><input type="number" inputmode="numeric" aria-label="${coachEsc(e.name)} set ${j+1} reps or seconds" value="${coachEsc(s.reps)}" data-ex="${i}" data-set="${j}" data-field="reps"><span class="set-actions"><button class="ghost complete${finishedSets.has(s)?" checked":""}" data-done="${i},${j}" aria-label="${finishedSets.has(s)?"Completed set":"Complete set"} ${j+1} and start rest" title="Complete set and start rest">✓</button><button type="button" class="copy-set${j===0?" first":""}" data-copy-set="${i},${j}" aria-label="Copy weight and reps from set ${j} into set ${j+1}" title="Copy preceding set" ${canCopySet(e.sets,j)?"":"disabled"}>Copy</button><button class="remove" data-remove="${i},${j}" aria-label="Remove set ${j+1}" ${e.sets.length<=1?"disabled":""}>×</button></span></div>${smartSetHint(selectedDay,e.name,j)}`).join("")}</div>`).join("");
+document.getElementById("exerciseList").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{let e=+inp.dataset.ex,s=+inp.dataset.set;ex[e].sets[s][inp.dataset.field]=inp.value;inp.closest(".setrow")?.querySelector(".rest-error")?.remove();resetCheck(e,s);updateCopyButtons(e)});
+document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>editRest(b.dataset.name));
 document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>completeSmartSet(...b.dataset.done.split(",").map(Number)));
 document.querySelectorAll("[data-copy-set]").forEach(b=>b.onclick=()=>copyPrecedingSet(...b.dataset.copySet.split(",").map(Number)));
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{let i=+b.dataset.add;ex[i].sets.push({weight:"",reps:""});renderWorkout()});
@@ -288,7 +332,7 @@ document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{let [i,j]=b
 document.getElementById("copyPrevious").onclick=()=>{let p=latestSession(selectedDay);if(!p)return;if(draft[selectedDay]?.some(e=>e.sets.some(s=>s.weight!==""||s.reps!==""))&&!confirm("Replace this workout draft with the last workout?"))return;draft[selectedDay]=p.exercises.map(e=>({name:e.name,sets:e.sets.map(s=>({...s}))}));renderWorkout();persistDraft()};
 document.getElementById("saveDraft").onclick=()=>{persistDraft()};
 function persistDraft(){localStorage.setItem(key+".draft",JSON.stringify(draft));document.getElementById("sessionStatus").textContent="Draft saved"}
-document.getElementById("finishWorkout").onclick=()=>{let p=PROGRAM[selectedDay],ex=draft[selectedDay]||emptyDraft(selectedDay);if(!confirm("Finish and save "+p.title+"?"))return;data.sessions.unshift({id:Date.now(),day:selectedDay,title:p.title,date:dateNow(),notes:document.getElementById("workoutNotes").value,exercises:ex.map(e=>({name:e.name,sets:e.sets.filter(s=>s.weight!==""||s.reps!=="")}))});persist();delete draft[selectedDay];localStorage.removeItem(key+".draft");document.getElementById("workoutNotes").value="";renderHome();switchView("historyView")};
+document.getElementById("finishWorkout").onclick=()=>{let p=PROGRAM[selectedDay],ex=draft[selectedDay]||emptyDraft(selectedDay);if(!confirm("Finish and save "+p.title+"?"))return;data.sessions.unshift({id:Date.now(),day:selectedDay,title:p.title,date:dateNow(),notes:document.getElementById("workoutNotes").value,exercises:ex.map(e=>({name:e.name,sets:e.sets.filter(s=>s.weight!==""||s.reps!=="")}))});stopRest();persist();delete draft[selectedDay];localStorage.removeItem(key+".draft");document.getElementById("workoutNotes").value="";renderHome();switchView("historyView")};
 document.getElementById("saveCheckin").onclick=()=>{let w=document.getElementById("checkWeight").value;if(!w){alert("Enter your morning weight first.");return}data.checkins.unshift({date:dateNow(),weight:w,waist:document.getElementById("checkWaist").value,calories:document.getElementById("checkCalories").value,protein:document.getElementById("checkProtein").value,notes:document.getElementById("checkNotes").value});persist();["checkWeight","checkWaist","checkCalories","checkProtein","checkNotes"].forEach(id=>document.getElementById(id).value="");renderHome();document.getElementById("checkinStatus").textContent="Check-in saved."};
 function renderTrends(){
  const card=document.getElementById("trends"),select=document.getElementById("series"),plot=document.getElementById("trendPlot");
@@ -365,7 +409,7 @@ function renderHistory(){
 document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify({...data,healthDays:recoveryDays()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-training-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importButton").onclick=()=>document.getElementById("importFile").click();
 document.getElementById("importFile").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let obj=JSON.parse(await f.text());if(!Array.isArray(obj.sessions)||!Array.isArray(obj.checkins))throw Error();if(confirm("Replace current app data with this backup?")){data=obj;persist();renderHome();alert("Backup imported.")}}catch(err){alert("That backup file could not be read.")}e.target.value=""};
-document.getElementById("clearData").onclick=()=>{if(confirm("Clear training data? Automatic readings remain on your account. To erase those, use Apple Health → Automatic sync.")){data={sessions:[],checkins:[]};draft={};persist();localStorage.removeItem(key+".draft");renderHome();alert("App data deleted.")}};
+document.getElementById("clearData").onclick=()=>{if(confirm("Clear training data? Automatic readings remain on your account. To erase those, use Apple Health → Automatic sync.")){data={sessions:[],checkins:[]};draft={};stopRest();preferences={};alerts.checked=true;localStorage.removeItem(prefKey);persist();localStorage.removeItem(key+".draft");renderHome();alert("App data deleted.")}};
 try{draft=JSON.parse(localStorage.getItem(key+".draft")||"{}")}catch(e){draft={}}
 
 let cloudClient=null,cloudTimer=null,cloudBusy=false,cloudLoaded=false;
@@ -648,6 +692,7 @@ function copyPrecedingSet(i,j){
  const sets=draft[selectedDay]?.[i]?.sets;
  if(!canCopySet(sets,j))return;
  const {weight,reps}=sets[j-1];
+ document.querySelector(`[data-done="${i},${j}"]`)?.closest(".setrow")?.querySelector(".rest-error")?.remove();
  resetCheck(i,j);
  sets[j].weight=weight;
  sets[j].reps=reps;
@@ -664,17 +709,120 @@ function smartSetHint(day,name,j){
  const next=!range?"":r>=range[1]?"Consider more weight":r<range[0]?"Maintain or reduce weight":"Aim for "+Math.min(r+1,range[1])+" reps";
  return '<div class="set-reference">Last: '+coachEsc(w+" lb × "+r)+(next?'. '+coachEsc(next):"")+'</div>';
 }
-let restEndsAt=0,restTick=null;
-const restClock=document.getElementById("restClock"),restStatus=document.getElementById("restStatus");
-function showRest(){
- const left=restEndsAt?Math.max(0,Math.ceil((restEndsAt-Date.now())/1000)):Number(document.getElementById("restDuration").value);
- restClock.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
- if(restEndsAt&&left===0){restEndsAt=0;clearInterval(restTick);restTick=null;restStatus.textContent="Rest complete.";if(navigator.vibrate)navigator.vibrate([150,80,150])}
+// Only preferences live beyond this browser session. Keep the deadline independent of timer ticks.
+const restEl=id=>document.getElementById(id);
+const dock=restEl("restDock"),editor=restEl("restEditor"),duration=restEl("restDuration"),restStatus=restEl("restStatus"),alerts=restEl("restAlerts");
+const prefKey=key+".restPrefs",timerKey=key+".restTimer";
+let preferences={},restEndsAt=0,restTick=null,activeRest=null,editingRest="",readyTimeout=null,audioContext;
+try{preferences=JSON.parse(localStorage.getItem(prefKey))||{}}catch{}
+alerts.checked=preferences.alerts!==false;
+function restSeconds(name){return Number(preferences[name])||120}
+function restLabel(seconds){return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")}
+function saveRest(){
+ try{
+  localStorage.setItem(prefKey,JSON.stringify(preferences));
+  if(activeRest)window.sessionStorage.setItem(timerKey,JSON.stringify({...activeRest,end:restEndsAt}));
+  else window.sessionStorage.removeItem(timerKey);
+ }catch{}
 }
-function startRest(){restEndsAt=Date.now()+Number(document.getElementById("restDuration").value)*1000;restStatus.textContent="Resting…";clearInterval(restTick);restTick=setInterval(showRest,250);showRest()}
-document.getElementById("restStart").onclick=startRest;
-document.getElementById("restStop").onclick=()=>{restEndsAt=0;clearInterval(restTick);restTick=null;restStatus.textContent="Timer stopped.";showRest()};
-document.getElementById("restDuration").onchange=()=>{if(!restEndsAt)showRest()};
+function prepareAudio(){
+ if(!alerts.checked)return;
+ try{
+  audioContext??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state!=="running")audioContext.resume().catch(()=>{});
+ }catch{}
+}
+function signalReady(){
+ if(!alerts.checked||document.hidden)return;
+ try{navigator.vibrate?.([120,70,120])}catch{}
+ if(audioContext?.state!=="running")return;
+ const ctx=audioContext,t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.frequency.value=880;
+ gain.gain.setValueAtTime(0,t);
+ gain.gain.linearRampToValueAtTime(.12,t+.015);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+.45);
+ osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.46);
+}
+function renderDock(){
+ dock.classList.toggle("hidden",!editingRest&&!activeRest&&!readyTimeout);
+ editor.classList.toggle("hidden",!editingRest);
+ restEl("restBar").classList.toggle("hidden",!activeRest);
+ restEl("restReady").classList.toggle("hidden",!readyTimeout);
+ restEl("restToggle").setAttribute("aria-expanded",String(!!editingRest));
+ if(activeRest)restEl("restSource").textContent=activeRest.name;
+ if(editingRest){
+  restEl("restName").textContent=editingRest;
+  duration.value=String(restSeconds(editingRest));
+  restEl("restStart").textContent=activeRest?"Restart":"Start";
+ }
+}
+function editRest(name){
+ editingRest=name;
+ renderDock();
+ if(name)duration.focus({preventScroll:true});
+}
+function stopRest(complete=false){
+ clearInterval(restTick);clearTimeout(readyTimeout);
+ restTick=readyTimeout=null;restEndsAt=0;activeRest=null;editingRest="";
+ restStatus.textContent=complete?"Rest complete.":"Timer stopped.";
+ if(complete)readyTimeout=setTimeout(()=>{readyTimeout=null;renderDock()},3500);
+ saveRest();renderDock();
+}
+function showRest(){
+ if(!restEndsAt)return;
+ const remaining=restEndsAt-Date.now();
+ if(remaining<=0){
+  if(document.hidden){clearInterval(restTick);return}
+  stopRest(true);
+  if(remaining>-5000)signalReady();
+  return;
+ }
+ restEl("restClock").textContent=restLabel(Math.ceil(remaining/1000));
+ restEl("restRing").setAttribute("stroke-dasharray",100*remaining/(activeRest.seconds*1000)+" 100");
+}
+function startRest(name,seconds=restSeconds(name),end=Date.now()+seconds*1000,restore=false){
+ if(!restore)prepareAudio();
+ clearTimeout(readyTimeout);readyTimeout=null;editingRest="";
+ activeRest={name,seconds};restEndsAt=end;
+ clearInterval(restTick);restTick=setInterval(showRest,250);
+ restStatus.textContent="Resting for "+restLabel(seconds);
+ saveRest();renderDock();showRest();
+}
+restEl("restStart").onclick=()=>startRest(editingRest);
+restEl("restStop").onclick=()=>stopRest();
+restEl("restMore").onclick=()=>{
+ if(!activeRest)return;
+ prepareAudio();
+ activeRest.seconds+=30;restEndsAt+=30000;saveRest();showRest();
+ restStatus.textContent="Added 30 seconds.";
+};
+restEl("restToggle").onclick=()=>editRest(editingRest===activeRest.name?"":activeRest.name);
+restEl("restClose").onclick=()=>editRest("");
+dock.onkeydown=e=>{if(e.key==="Escape")editRest("")};
+alerts.onchange=()=>{preferences.alerts=alerts.checked;prepareAudio();saveRest()};
+duration.onchange=()=>{
+ if(!editingRest)return;
+ const seconds=Number(duration.value);
+ preferences[editingRest]=seconds;
+ document.querySelectorAll("[data-rest]").forEach(b=>{
+  if(b.dataset.name===editingRest)b.querySelector("span").textContent=restLabel(seconds);
+ });
+ if(activeRest?.name===editingRest){
+  restEndsAt+=(seconds-activeRest.seconds)*1000;activeRest.seconds=seconds;showRest();
+ }
+ saveRest();
+};
+document.addEventListener?.("focusin",event=>{
+ if(editingRest&&!dock.contains(event.target)&&event.target.matches("input,textarea,select"))editRest("");
+});
+document.addEventListener?.("visibilitychange",showRest);
+window.addEventListener?.("pageshow",showRest);
+window.addEventListener?.("focus",showRest);
+try{
+ const saved=JSON.parse(window.sessionStorage.getItem(timerKey));
+ if(saved?.end>Date.now()&&typeof saved.name==="string"&&saved.seconds>0)startRest(saved.name,saved.seconds,saved.end,true);
+ else window.sessionStorage.removeItem(timerKey);
+}catch{}
 function resetCheck(i,j){
  if(finishedSets.delete(draft[selectedDay][i].sets[j])){
  const button=document.querySelector(`[data-done="${i},${j}"]`);
@@ -682,11 +830,14 @@ function resetCheck(i,j){
  button?.setAttribute("aria-label","Complete set "+(j+1)+" and start rest");
  }
 }
-function completeSmartSet(i,j){const s=draft[selectedDay]?.[i]?.sets?.[j];if(!s||s.weight===""||s.reps===""){restStatus.textContent="Enter weight and reps before marking this set done.";document.querySelector(`input[data-ex="${i}"][data-set="${j}"][data-field="${s?.weight===""?"weight":"reps"}"]`)?.focus();return}finishedSets.add(s);
+function completeSmartSet(i,j){const s=draft[selectedDay]?.[i]?.sets?.[j];if(!s||s.weight===""||s.reps===""){restStatus.textContent="Enter weight and reps before marking this set done.";
+ const row=document.querySelector(`[data-done="${i},${j}"]`)?.closest(".setrow");
+ if(row&&!row.querySelector(".rest-error"))row.insertAdjacentHTML("beforeend",'<span class="rest-error" style="grid-column:1/-1">Enter weight and reps first.</span>');
+ document.querySelector(`input[data-ex="${i}"][data-set="${j}"][data-field="${s?.weight===""?"weight":"reps"}"]`)?.focus();return}finishedSets.add(s);
  const button=document.querySelector(`[data-done="${i},${j}"]`);
  button?.classList.add("checked");
  button?.setAttribute("aria-label","Completed set "+(j+1)+". Restart rest timer");
- persistDraft();startRest();restStatus.textContent="Set "+(j+1)+" complete. Resting…"}
+ button?.closest(".setrow")?.querySelector(".rest-error")?.remove();persistDraft();startRest(draft[selectedDay][i].name);restStatus.textContent="Set "+(j+1)+" complete. Resting…"}
 
 
 const phoneEl=id=>document.getElementById(id);
