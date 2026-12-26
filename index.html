@@ -3,42 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#0b1016">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="My Training">
 <link rel="manifest" href="manifest.webmanifest">
 <title>My Training</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#1c293d;--line:#35465c;--text:#f4f7fb;--muted:#b9c7da;--accent:#75d6a2;--blue:#8db9ff;--danger:#ff8f8f;--r:10px;--gap:12px}
+:root{color-scheme:dark;--bg:#0b1016;--panel:#141b23;--panel2:#202a34;--line:#303a44;--text:#f6f3ed;--muted:#b2bbc5;--accent:#e6cb98;--blue:#eed5a9;--danger:#ff8f8f;--success:#8dd6b5;--r:10px;--gap:12px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .header-inner,main,.tabs{max-width:960px;margin:auto;padding-inline:16px}
 .header-inner{padding-block:12px}
-h1,h2,h3,p{margin:0}h1{font-size:20px;font-weight:700}h2{font-size:24px;line-height:1.2;font-weight:700;margin-bottom:16px}h3{font-size:17px;line-height:1.3;font-weight:650}
+h1,h2,h3,p{margin:0}h1{font-size:18px;letter-spacing:-.035em;font-weight:650;display:flex;align-items:center;gap:10px}h2{font:normal 34px/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin-bottom:20px}h3{letter-spacing:-.02em;font-size:17px;line-height:1.3;font-weight:650}
 p{margin-block:8px}.small,.muted,.sub{font-size:14px;color:var(--muted);line-height:1.45}.sub{margin-top:2px}
 main{padding-block:18px 100px}.tabs{display:flex;gap:4px;padding-top:8px}
 button,input,select,textarea{font:inherit}button{cursor:pointer;line-height:1.3}
 button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .tab,.primary,.secondary,.ghost,.remove,.copy-set{min-height:44px;border-radius:var(--r);padding:8px 12px;font-weight:600}
 .tab{flex:1;background:transparent;border:1px solid transparent;color:var(--muted)}.tab.active{background:var(--panel2);color:var(--accent);border-color:var(--line)}
-.primary{background:var(--accent);color:#092014;border:1px solid var(--accent)}.secondary,.copy-set{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.ghost,.remove{background:transparent;color:var(--blue);border:1px solid transparent}.danger,.remove{color:var(--danger)}
+.primary{background:var(--accent);color:#221d14;border:1px solid var(--accent)}.secondary,.copy-set{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.ghost,.remove{background:transparent;color:var(--blue);border:1px solid transparent}.danger,.remove{color:var(--danger)}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.13)}.workout:hover,summary:hover{background:var(--panel2)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
-.metric{min-width:0;padding:4px 0}.metric strong{font-size:22px;font-weight:650;display:block;font-variant-numeric:tabular-nums;line-height:1.3}.metric .small{display:block}
+.metric{min-width:0;padding:4px 0}.metric strong{font-size:26px;font-weight:550;letter-spacing:-.035em;display:block;font-variant-numeric:tabular-nums;line-height:1.3}.metric .small{display:block}
 .summary-grid{margin-bottom:16px;gap:20px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}.row>div{min-width:0}
-.workout{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);min-height:64px}.day{color:var(--muted);font-size:14px;min-width:40px}.workout-info{flex:1;min-width:0}.workout-info b{display:block;font-size:16px;font-weight:650}.done-state{font-size:13px;color:var(--accent)}.chevron{font-size:20px;color:var(--muted)}
+.workout{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);min-height:64px}.day{color:var(--muted);font-size:14px;min-width:40px}.workout-info{flex:1;min-width:0}.workout-info b{display:block;font-size:16px;font-weight:650}.done-state{font-size:13px;color:var(--success);font-weight:550}.chevron{font-size:20px;color:var(--muted)}
 .exercise{border-top:1px solid var(--line);padding:16px 0}.exercise:first-of-type{border-top:0;padding-top:0}.exercise:last-child{padding-bottom:0}
 .sethead,.setrow{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 124px;gap:6px;align-items:center}
-.sethead{font-size:12px;color:var(--muted);margin:12px 0 4px}.setrow{margin:6px 0}.set-actions{display:flex;align-items:center;gap:2px}.set-actions button{min-height:44px;min-width:36px;padding:2px}.set-actions .copy-set{min-width:48px;font-size:13px}.set-actions .copy-set.first{visibility:hidden}.set-actions .complete{color:var(--accent);font-size:20px}.remove{font-size:20px}.set-reference{font-size:13px;color:var(--muted);margin:0 0 6px 30px}
-input,select,textarea{min-width:0;width:100%;min-height:44px;background:#0e1726;color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}input[type=number]{text-align:center;font-variant-numeric:tabular-nums;padding:8px 4px}
+.sethead{font-size:12px;color:var(--muted);margin:12px 0 4px}.setrow{margin:6px 0}.set-actions{display:flex;align-items:center;gap:2px}.set-actions button{min-height:44px;min-width:36px;padding:2px}.set-actions .copy-set{min-width:48px;font-size:13px}.set-actions .copy-set.first{visibility:hidden}.set-actions .complete{color:var(--success);font-size:20px}.remove{font-size:20px}.set-reference{font-size:13px;color:var(--muted);margin:0 0 6px 30px}
+input,select,textarea{min-width:0;width:100%;min-height:44px;background:#0d141c;color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}input[type=number]{text-align:center;font-variant-numeric:tabular-nums;padding:8px 4px}
 label{display:block;color:var(--muted);font-size:14px;font-weight:500;margin-bottom:6px}.field{margin:12px 0}.grid>.field{margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
 .history-item,.review-item{padding:12px 0;border-top:1px solid var(--line)}.history-item:first-child,.review-item:first-child{border-top:0}.empty{color:var(--muted);padding:12px 0}
 .history-item summary,.coach-fold summary,.health-more summary{cursor:pointer;min-height:44px;padding:10px 4px;list-style:none;position:relative;padding-right:24px}.history-item summary::-webkit-details-marker,.coach-fold summary::-webkit-details-marker,.health-more summary::-webkit-details-marker{display:none}.history-item summary::after,.coach-fold summary::after,.health-more summary::after{content:"⌄";position:absolute;right:4px;top:12px;color:var(--muted)}details[open]>summary::after{transform:rotate(180deg)}.history-detail{margin-top:8px}.history-exercise{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.history-exercise span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,calc((100% - 960px)/2)) calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
-nav.bottom button{flex:1;min-width:0;min-height:48px;border:0;border-radius:var(--r);background:none;color:var(--muted);font-size:13px;font-weight:600;padding:4px}nav.bottom button.active{color:var(--accent);background:var(--panel2)}
+nav.bottom button{flex:1;min-width:0;min-height:48px;border:0;border-radius:var(--r);background:none;color:var(--muted);font-size:13px;font-weight:600;padding:4px}nav.bottom button.active{color:var(--accent)}
 .hidden{display:none!important}.status{font-size:13px;color:var(--muted)}.pill{font-size:13px;color:var(--muted)}
 .coach-fold{border-bottom:1px solid var(--line)}.coach-fold summary{font-weight:650}.fold-body{padding:4px 0 14px}.fold-body p{margin:8px 0}.coach-section-title{margin-bottom:12px}.block-week{font-size:26px;font-weight:650;margin-top:8px}.block-week span{font-size:15px;font-weight:400;color:var(--muted)}.block-track{height:6px;background:var(--panel2);border-radius:8px;overflow:hidden;margin:12px 0}.block-track>div{height:100%;background:var(--accent)}.block-meta{font-size:14px;color:var(--muted)}
 .health-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.health-quick strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}.health-quick strong small{font-size:12px;font-weight:400}.health-quick span{font-size:13px}.health-more{margin-top:8px}.health-more summary{color:var(--blue);font-size:14px}
@@ -49,20 +49,49 @@ nav.bottom button{flex:1;min-width:0;min-height:48px;border:0;border-radius:var(
 @media(min-width:768px){main,.tabs,.header-inner{padding-inline:24px}.home-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.settings-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.settings-group+.settings-group{margin-top:0}.sethead,.setrow{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 144px;gap:12px}.set-actions{justify-content:space-between}.set-reference{margin-left:52px}}
 @media(max-width:390px){main,.tabs,.header-inner{padding-inline:12px}.card{padding:12px}.rest-toolbar{gap:6px}.rest-toolbar button{padding:7px}.sethead,.setrow{gap:4px}.set-actions button{min-width:36px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.header-inner,.coach-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#today{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.summary-grid{align-items:start;margin-bottom:22px}
+.summary-grid .metric+ .metric,.coach-metrics .metric+.metric{padding-left:20px;border-left:1px solid var(--line)}
+.summary-grid strong{font-size:clamp(27px,7.8vw,36px);line-height:1.25;margin-top:3px}
+#weekTrack{display:flex;gap:5px;max-width:160px;margin-top:8px}
+#weekTrack i{flex:1;height:4px;background:var(--line);border-radius:3px}
+#weekTrack .filled{background:var(--accent)}
+.home-layout h3{margin-bottom:14px}
+.workout .day{color:var(--accent);font-weight:550}
+.workout-info b{letter-spacing:-.012em;margin-bottom:3px}
+.workout .chevron{font-size:0;width:8px;height:8px;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:4px}
+#saveCheckin{width:100%}
+.status:empty{margin:0}
+nav.bottom button{display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;font-size:12px;min-height:52px}
+nav.bottom button.active svg{stroke-width:2.3}
+nav.bottom button.active{text-decoration:underline;text-underline-offset:4px}
+input::placeholder{color:#909ba7;opacity:1}
+input:focus,select:focus{border-color:var(--accent)}
+button:active:not(:disabled){opacity:.78}
+#restClock,.block-week,#blockPhase{color:var(--accent)}
+.block-week{font-size:32px;letter-spacing:-.03em;font-weight:550}
+.block-track{height:5px}
+.exercise [data-add]{flex-shrink:0;padding-inline:6px;font-size:14px}
+.coach-fold>summary{padding-block:16px}
+.health-quick>div+div{padding-left:8px;border-left:1px solid var(--line)}
+.health-quick strong{font-size:clamp(16px,4.5vw,21px)}
+@media(min-width:768px){nav.bottom button{flex-direction:row;gap:10px;font-size:14px}main{padding-top:28px}.header-inner{padding-block:16px}}
+@media(max-width:360px){.health-quick{grid-template-columns:1fr}.health-quick>div+div{padding:0;border:0}.health-quick>div{display:flex;align-items:center;justify-content:space-between}.rest-toolbar button{font-size:14px}.sethead{font-size:11px}}
 </style>
 </head>
 <body>
-<header><div class="header-inner"><h1>My Training</h1></div></header>
+<header><div class="header-inner"><h1><svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24" fill="var(--accent)"><path d="M0 21 10 3h5L5 21zm9 0L19 3h3l8 18h-5L20 10l-6 11z"/></svg>My Training</h1><time id="today"></time></div></header>
 <div class="tabs hidden" id="workoutTabs" aria-label="Workout day">
 <button class="tab active" data-day="monday">Mon</button><button class="tab" data-day="wednesday">Wed</button><button class="tab" data-day="friday">Fri</button><button class="tab" data-day="sunday">Sun</button>
 </div>
 <main>
 <section id="homeView">
-<h2>Home</h2><div class="grid summary-grid">
-<div class="metric"><span class="small">Current weight</span><strong id="currentWeight">228 lb</strong></div>
-<div class="metric"><span class="small">Workouts this week</span><strong id="weekCount">0 / 4</strong></div>
+<h2>This week</h2><div class="grid summary-grid">
+<div class="metric"><span class="small" id="weightLabel">Current weight</span><strong id="currentWeight">228 lb</strong></div>
+<div class="metric"><span class="small">Workouts</span><strong id="weekCount">0 / 4</strong><div id="weekTrack" aria-hidden="true"></div></div>
 </div>
-<div class="home-layout"><div class="card"><h3>This week's plan</h3><div id="planList"></div><p class="small">Tuesday: rest</p></div>
+<div class="home-layout"><div class="card"><h3>Training plan</h3><div id="planList"></div><p class="small">Tuesday: rest</p></div>
 <div class="card"><h3>Check-in</h3><div class="grid">
 <div class="field"><label for="checkWeight">Morning weight (lb)</label><input id="checkWeight" type="number" step=".1" placeholder="228"></div>
 <div class="field"><label for="checkWaist">Waist (in, optional)</label><input id="checkWaist" type="number" step=".1" placeholder="e.g. 36"></div>
@@ -101,7 +130,7 @@ nav.bottom button{flex:1;min-width:0;min-height:48px;border:0;border-radius:var(
 <div class="settings-group"><details class="coach-fold"><summary>Training guidelines</summary><div class="fold-body small"><p>Monday: Upper A<br>Wednesday: Lower A<br>Friday: Upper B<br>Sunday: Upper C<br>Tuesday: rest</p><p>Most working sets: 1–3 reps in reserve. Increase load when all sets reach the top of the rep range with good form.</p></div></details></div></div>
 </section>
 </main>
-<nav class="bottom" aria-label="Main navigation"><button class="active" data-view="homeView">Home</button><button data-view="logView">Log workout</button><button data-view="historyView">History</button><button data-view="coachView">Coach</button><button data-view="settingsView">Settings</button></nav>
+<nav class="bottom" aria-label="Main navigation"><button class="active" data-view="homeView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg>Home</button><button aria-label="Log workout" data-view="logView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 9v6m3-9v12m12-12v12m3-9v6M3 12h18"/></svg>Log</button><button data-view="historyView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>History</button><button data-view="coachView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg>Coach</button><button data-view="settingsView"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
 <script>
 const PROGRAM={
@@ -133,7 +162,8 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{setWorkoutDay(b.data
 function renderHome(){
 refreshProgram();
 let count=data.sessions.filter(s=>sameWeek(s.date)).length;document.getElementById("weekCount").textContent=Math.min(count,4)+" / 4";
-let last=data.checkins[0];document.getElementById("currentWeight").textContent=last?.weight?last.weight+" lb":"228 lb (starting)";
+document.getElementById("weekTrack").innerHTML=Array.from({length:4},(_,i)=>i<count?'<i class="filled"></i>':'<i></i>').join("");
+let last=data.checkins[0];document.getElementById("currentWeight").textContent=last?.weight?last.weight+" lb":"228 lb";document.getElementById("weightLabel").textContent=last?.weight?"Current weight":"Starting weight";
 document.getElementById("planList").innerHTML=DAYS.map(d=>{let p=PROGRAM[d],done=data.sessions.some(s=>s.day===d&&sameWeek(s.date));return `<button class="workout" data-open-day="${d}"><span class="day">${d[0].toUpperCase()+d.slice(1,3)}</span><span class="workout-info"><b>${p.title}</b><span class="small">${p.subtitle}</span></span>${done?'<span class="done-state">Done</span>':""}<span class="chevron" aria-hidden="true">›</span></button>`}).join("");
 document.querySelectorAll("[data-open-day]").forEach(b=>b.onclick=()=>{setWorkoutDay(b.dataset.openDay);switchView("logView")});
 }
@@ -504,6 +534,7 @@ function receiveHealthShortcut(){
  document.getElementById("healthImport").value=raw;previewHealthImport();
  status.textContent="Review readings before importing.";
 }
+document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 const initialURL=new URL(location.href);setWorkoutDay(initialURL.searchParams.get("day"));for(const [id,param] of [["coachDay","coachDay"],["programReviewDay","reviewDay"]]){const day=initialURL.searchParams.get(param);if(DAYS.includes(day))document.getElementById(id).value=day}switchView((initialURL.searchParams.get("view")||"home")+"View",false);receiveHealthShortcut();
 function renderHealthSummary(){
  const el=document.getElementById("healthSummary");if(!el)return;
