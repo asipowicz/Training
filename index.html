@@ -827,7 +827,45 @@ const prefKey=key+".restPrefs",timerKey=key+".restTimer";
 let preferences={},restEndsAt=0,restTick=null,activeRest=null,editingRest="",readyTimeout=null,audioContext;
 try{preferences=JSON.parse(localStorage.getItem(prefKey))||{}}catch{}
 alerts.checked=preferences.alerts!==false;
-function restSeconds(name){return Number(preferences[name])||120}
+// Working-set rest in seconds. For paired unilateral movements, log after both sides.
+// Based on IUSCA (2021) and Singer et al. (2024, doi:10.3389/fspor.2024.1429789).
+const prescribedRest = new Map([
+ ["Barbell Bench Press",180],
+ ["Barbell Bent-Over Row",150],
+ ["Incline Dumbbell Press",120],
+ ["One-Arm Dumbbell Row",120],
+ ["Dumbbell Lateral Raise",90],
+ ["Dumbbell Curl",90],
+ ["Overhead Dumbbell Triceps Extension",90],
+
+ ["Barbell Back Squat",180],
+ ["Romanian Deadlift",180],
+ ["Bulgarian Split Squat",150],
+ ["Dumbbell Walking Lunge",120],
+ ["Standing Dumbbell Calf Raise",90],
+ ["Plank",60],
+
+ ["Seated Dumbbell Shoulder Press",150],
+ ["Incline Barbell Bench Press",150],
+ ["Landmine Row",150],
+ ["Rear Delt Dumbbell Raise",90],
+ ["Hammer Curl",90],
+ ["Lying Dumbbell Triceps Extension",90],
+
+ ["Chest-Supported Dumbbell Row",120],
+ ["Flat Dumbbell Bench Press",120],
+ ["Landmine Press",120],
+ ["Dumbbell Pullover",90],
+ ["Alternating Dumbbell Curl",90],
+ ["Dumbbell Triceps Kickback",90]
+]);
+// Keep earlier preferences intact. Only edits made under this prescription override it.
+function restPreferenceKey(name){
+ return prescribedRest.has(name) ? "hypertrophy-v1:"+name : name;
+}
+function restSeconds(name){
+ return Number(preferences[restPreferenceKey(name)]) || prescribedRest.get(name) || 120;
+}
 function restLabel(seconds){return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")}
 function saveRest(){
  try{
@@ -914,7 +952,7 @@ alerts.onchange=()=>{preferences.alerts=alerts.checked;prepareAudio();saveRest()
 duration.onchange=()=>{
  if(!editingRest)return;
  const seconds=Number(duration.value);
- preferences[editingRest]=seconds;
+ preferences[restPreferenceKey(editingRest)]=seconds;
  document.querySelectorAll("[data-rest]").forEach(b=>{
   if(b.dataset.name===editingRest)b.querySelector("span").textContent=restLabel(seconds);
  });
