@@ -1,4 +1,4 @@
-const CACHE = "my-training-shell-v19";
+const CACHE = "my-training-shell-v20";
 const shell = new URL("index.html", self.registration.scope).href;
 const assets = ["manifest.webmanifest", "supabase-config.js"].map(path => new URL(path, self.registration.scope).href);
 
